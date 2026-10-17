@@ -20,7 +20,7 @@
 #SBATCH --cpus-per-task=8
 
 # Number of GPUs requested per node:
-#SBATCH --gres=gpu:1
+#SBATCH --gres=gpu:2
 # The amount of memory in megabytes per node:
 #SBATCH --mem=500000
 
