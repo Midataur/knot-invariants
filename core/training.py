@@ -71,13 +71,13 @@ def train(config: ConfigObject):
             id=config.model_name
         )
 
-    # log model gradients
-    wandb.watch(
-        model, 
-        loss_function, 
-        log_freq=config.logging_frequency, 
-        log="all"
-    )
+        # log model gradients
+        wandb.watch(
+            model, 
+            loss_function, 
+            log_freq=config.logging_frequency, 
+            log="all"
+        )
 
     last_train_loss = dataloader.dataset.training_state.current_loss
 
