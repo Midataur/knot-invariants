@@ -152,9 +152,9 @@ class BasicTransformer(nn.Module):
         batch, input_length = x.shape
 
         # idx and targets are both (batch, input_length) tensor of integers (assuming no)
-        tok_emb = self.token_embedding_table(x)                   # (batch, input_length, embedding)
+        tok_emb = self.token_embedding_table(x)                              # (batch, input_length, embedding)
         pos_emb = self.position_embedding(
-            torch.arange(input_length, device=x.device)           # (input_length, embedding)
+            torch.arange(input_length, device=x.device)                      # (input_length, embedding)
         ) 
 
         x = tok_emb + pos_emb                                                # (batch, input_length, embedding)

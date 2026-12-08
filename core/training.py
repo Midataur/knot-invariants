@@ -103,7 +103,7 @@ def train(config: ConfigObject):
             num_batches, _, num_views, __   = views.shape
             
             view_codes       = views.reshape((num_batches, num_views, -1))
-            reshaped_indices = indices.reshape((num_batches, num_views, -1))
+            reshaped_indices = indices.reshape((num_batches, -1))
 
             # zero the gradients
             optimizer.zero_grad()  
