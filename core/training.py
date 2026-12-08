@@ -153,8 +153,8 @@ def train(config: ConfigObject):
             # this gives the number of non-zero entries above the diagonal.
             collision_count = (top_quad_rounded.sum() - num_knots)/2
 
-            metrics["orthogonal_loss"]  = config.orthogonal_loss(num_knots)
-            metrics["constant_fn_loss"] = config.constant_fn_loss(num_knots)
+            metrics["orthogonal_loss"]  = loss_function.orthogonal_loss(num_knots)
+            metrics["constant_fn_loss"] = loss_function.constant_fn_loss(num_knots)
             metrics["collision_count"]  = collision_count
 
         if epoch % config.logging_frequency == 0:

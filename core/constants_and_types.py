@@ -151,25 +151,3 @@ class ConfigObject(NamedTuple):
 
         # this will always be the last token in the (zero-indexed) dictionary
         return vocab_size-1
-    
-    def orthogonal_loss(self, num_knots: int):
-        """
-            Returns what the loss would be if we had perfect orthogonality.
-        """
-
-        return -math.log(
-            math.exp(1/self.simclr_temp)/(
-                math.exp(1/self.simclr_temp) + 2*(num_knots-1)
-            )
-        )
-    
-    def constant_fn_loss(self, num_knots: int):
-        """
-            Returns what the loss would be if we had learned a constant function.
-        """
-
-        return -math.log(
-            math.exp(1/self.simclr_temp)/(
-                math.exp(1/self.simclr_temp)*(2*num_knots-1)
-            )
-        )
