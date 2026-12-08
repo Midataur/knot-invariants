@@ -141,11 +141,17 @@ def train(config: ConfigObject):
 
         # loss function specific metrics
         if type(loss_function) is loss_functions.SimCLRLoss:
+            # reshape the saved embeddings into the old format
+            true_batch, views, input_length = saved_embeddings.shape
+            saved_embeddings = saved_embeddings.reshape(
+                (true_batch * views, input_length)
+            )
+
             # calculate number of false negatives
             similarity_matrix = loss_function.calculate_similarities(
                 saved_embeddings, saved_embeddings
             )
-            
+
             similarity_matrix_top_quad = similarity_matrix[:num_knots, :num_knots]
             top_quad_rounded = similarity_matrix_top_quad.round()
 
@@ -169,6 +175,13 @@ def train(config: ConfigObject):
                 # rounding tells us "are these more same or more different?"
                 metrics["similarity_matrix_top_quadrant_rounded"] = px.imshow(
                     top_quad_rounded.tolist(), zmin=0, zmax=1
+                )
+            elif type(loss_function) is loss_functions.LeJEPALoss:
+                # calculate the mean embedding for each knot, then calculate pairwise distances
+                means = torch.mean(saved_embeddings, dim=1)
+                distances = torch.cdist(means, means)
+                metrics["pw_distance_of_embedding_means"] = px.imshow(
+                    distances.detach()
                 )
 
             # save embedding pictures so we can make gifs later
