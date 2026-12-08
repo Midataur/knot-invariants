@@ -243,31 +243,21 @@ def sort_knots(knots: list[Knot]):
 
 def sort_tensor_by_indices(to_sort: torch.Tensor, indices: torch.Tensor):
     """
-        Takes in an n x ... tensor and an n x 1 tensor of indices.
+        Takes in an n x ... tensor and an n x 1 (or length-n) tensor of indices.
         Returns the tensor with the outermost dimension sorted by the order of indices.
 
         A roughly equivalent expression for lists
         is `unzip(sort(zip(indices, to_sort)))[1]`.
 
-        Based on - https://stackoverflow.com/a/73389704.
-        Posted by simplename, modified by community. See post 'Timeline' for change history.
-        Retrieved 2026-10-08, License - CC BY-SA 4.0
+        This function was written by Claude, 8/12/2026. 
+        It replaced a less general version that I had borrowed from stackoverflow.
+        Honestly this should be a default part of torch imo.
     """
+    assert to_sort.shape[0] == indices.shape[0]
+    assert indices.numel() == indices.shape[0], "expected one index per row"
 
-    assert(to_sort.shape[0] == indices.shape[0])
+    # permutation that puts the indices in ascending order
+    order = torch.argsort(indices.reshape(-1), stable=True)
 
-    # make sure indices are the right types
-    indices = indices.to(dtype=to_sort.dtype)
-
-    # make sure they have the right shape
-    desired_shape = [1 for x in to_sort.shape]
-    desired_shape[0] = indices.shape[0]
-    indices = indices.reshape(desired_shape)
-    indices = indices.broadcast_to(to_sort.shape)
-
-    # append the indices to the last column
-    intermediate = torch.cat((to_sort, indices), dim=1)
-
-    # sort by the last column, then discard the indices
-    new_indices = intermediate[:,-1].sort()[1]
-    return intermediate[new_indices][:,:-1]
+    # apply it to the outermost dimension only; works for any rank
+    return to_sort[order.to(to_sort.device)]

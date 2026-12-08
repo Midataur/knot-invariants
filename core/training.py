@@ -84,7 +84,7 @@ def train(config: ConfigObject):
         model.train()  # Set the model to training mode
 
         total_loss = 0.0
-        num_batches = 0
+        batch_count = 0
 
         accelerator.print("Training...")
 
@@ -97,10 +97,10 @@ def train(config: ConfigObject):
         
         for views, indices in tqdm(dataloader, disable=not accelerator.is_local_main_process):
             # get rid of the weird extra dimension that gets addded for some reason
-            num_batches, _, num_views, __   = views.shape
+            batch_size, _, num_views, __   = views.shape
             
-            view_codes       = views.reshape((num_batches, num_views, -1))
-            reshaped_indices = indices.reshape((num_batches, -1))
+            view_codes       = views.reshape((batch_size, num_views, -1))
+            reshaped_indices = indices.reshape((batch_size, -1))
 
             # zero the gradients
             optimizer.zero_grad()  
@@ -117,13 +117,13 @@ def train(config: ConfigObject):
 
             # track stats
             total_loss += loss.item()
-            num_batches += 1
+            batch_count += 1
 
             # save embeddings for later
             saved_embeddings = torch.cat((saved_embeddings, views_embedded))
             saved_indices = torch.cat((saved_indices, reshaped_indices))
 
-        train_loss = total_loss / num_batches
+        train_loss = total_loss / batch_count
 
         # put the saved embeddings back in the correct order
         saved_embeddings = sort_tensor_by_indices(saved_embeddings, saved_indices)
