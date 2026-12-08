@@ -181,7 +181,7 @@ def train(config: ConfigObject):
                 means = torch.mean(saved_embeddings, dim=1)
                 distances = torch.cdist(means, means)
                 metrics["pw_distance_of_embedding_means"] = px.imshow(
-                    distances.detach()
+                    distances.detach().cpu()
                 )
 
             # save embedding pictures so we can make gifs later
