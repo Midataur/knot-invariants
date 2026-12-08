@@ -77,6 +77,9 @@ class SimCLRLoss(torch.nn.Module):
                 math.exp(1/self.simclr_temp)*(2*num_knots-1)
             )
         )
+    
+    def __repr__(self):
+        return f"loss_functions.SimCLRLoss(temperature={self.temperature})"
 
 class SIGReg(torch.nn.Module):
     """
@@ -124,7 +127,11 @@ class LeJEPALoss(torch.nn.Module):
         super().__init__()
 
         self.lambd = lambd
+        self.knots = knots
         self.SIGReg = SIGReg(knots)
+
+    def __repr__(self):
+        return f"loss_functions.LeJEPALoss(lambd={self.lambd}, knots={self.knots})"
 
     def forward(self, embeddings: torch.Tensor):
         """
