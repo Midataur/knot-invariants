@@ -143,9 +143,7 @@ def get_dataset_and_loader(config: ConfigObject, verbose=False, exclude_torus=Tr
         seed_knots=seed_knots,
         training_state=TrainingState(
             epoch=1,
-            current_loss=loss_function.constant_fn_loss(
-                len(seed_knots)
-            ) # defaults to the loss in a bad scenario
+            current_loss=1 # defaults to a reasonable loss
         )
     )
 
