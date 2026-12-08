@@ -54,25 +54,26 @@ def train(config: ConfigObject):
     # train the model
     # start a new wandb run to track this script
     accelerator.init_trackers(
-        # set the wandb project where this run will be logged
-        project=config.wandb_project,
-
-        # track run hyperparameters and metadata
+        project_name=config.wandb_project,
         config=config.as_wandb_legal_dict(),
-        settings=wandb.Settings(),
-        resume="allow",
-        id=config.model_name
+        init_kwargs={"wandb": {
+            "settings": wandb.Settings(),
+            "resume": "allow",
+            "id": config.model_name,
+        }},
     )
 
-    wandb_track = accelerator.get_tracker("wandb", unwrap=True)
 
-    # log model gradients
-    wandb_track.watch(
-        model, 
-        loss_function, 
-        log_freq=config.logging_frequency, 
-        log="all"
-    )
+    if accelerator.is_local_main_process:
+        wandb_track = accelerator.get_tracker("wandb", unwrap=True)
+
+        # log model gradients
+        wandb_track.watch(
+            model, 
+            loss_function, 
+            log_freq=config.logging_frequency, 
+            log="all"
+        )
 
     last_train_loss = dataloader.dataset.training_state.current_loss
 
