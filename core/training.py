@@ -176,9 +176,12 @@ def train(config: ConfigObject):
             elif type(loss_function) is loss_functions.LeJEPALoss:
                 # calculate the mean embedding for each knot, then calculate pairwise distances
                 means = torch.mean(saved_embeddings, dim=1)
-                distances = torch.cdist(means, means)
+                distances = torch.cdist(means, means).detach().cpu()
+
+                print(f"\n\ndistances shape! {distances.shape}\n\n")
+
                 metrics["pw_distance_of_embedding_means"] = px.imshow(
-                    distances.detach().cpu()
+                    distances
                 )
 
             # # save embedding pictures so we can make gifs later
