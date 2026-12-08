@@ -92,7 +92,7 @@ def train(config: ConfigObject):
         accelerator.print("Training...")
 
         # keep track of these in a seperate tensor for non-full batch training
-        saved_embeddings = torch.empty((0, config.proj_dim), device=accelerator.device)
+        saved_embeddings = torch.empty((0, 0, config.proj_dim), device=accelerator.device)
         
         # keep track of the true sample order so we can sort them again later.
         # (they're shuffled by the dataloader).
