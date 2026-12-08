@@ -181,21 +181,22 @@ def train(config: ConfigObject):
                     distances.detach().cpu()
                 )
 
-            # save embedding pictures so we can make gifs later
+            # # save embedding pictures so we can make gifs later
+            # TODO: fix this
 
-            # token embeddings
-            tok_emb = model.token_embedding_table.weight.cpu().detach()
-            tok_emb_similarity = loss_function.calculate_similarities(tok_emb, tok_emb)
-            metrics["tok_emb_similarity"] = px.imshow(
-                tok_emb_similarity[:tok_emb.shape[0], :tok_emb.shape[0]].tolist(), zmin=-1, zmax=1
-            )
+            # # token embeddings
+            # tok_emb = model.token_embedding_table.weight.cpu().detach()
+            # tok_emb_similarity = loss_function.calculate_similarities(tok_emb, tok_emb)
+            # metrics["tok_emb_similarity"] = px.imshow(
+            #     tok_emb_similarity[:tok_emb.shape[0], :tok_emb.shape[0]].tolist(), zmin=-1, zmax=1
+            # )
 
-            # position embeddings
-            pos_emb = model.position_embedding.weight.cpu().detach()
-            pos_emb_similarity = loss_function.calculate_similarities(pos_emb, pos_emb)
-            metrics["pos_emb_similarity"] = px.imshow(
-                pos_emb_similarity[:pos_emb.shape[0], :pos_emb.shape[0]].tolist(), zmin=-1, zmax=1
-            )
+            # # position embeddings
+            # pos_emb = model.position_embedding.weight.cpu().detach()
+            # pos_emb_similarity = loss_function.calculate_similarities(pos_emb, pos_emb)
+            # metrics["pos_emb_similarity"] = px.imshow(
+            #     pos_emb_similarity[:pos_emb.shape[0], :pos_emb.shape[0]].tolist(), zmin=-1, zmax=1
+            # )
 
         # to show how fast we're plateauing
         if epoch > 1:
