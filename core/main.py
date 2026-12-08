@@ -1,6 +1,6 @@
 from pd_utils import EDGES_PER_NODE, pd_canonical_form
 from constants_and_types import Knot, ConfigObject
-import core.loss_functions as loss_functions
+import loss_functions as loss_functions
 import torch
 import functools
 import mixer
