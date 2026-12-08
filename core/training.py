@@ -133,7 +133,7 @@ def train(config: ConfigObject):
         metrics = {
             "loss": train_loss,
             "current_lr": scheduler.get_last_lr()[0],
-            "tensor_shape": views_embedded.shape,
+            "tensor_shape": saved_embeddings.shape,
         }
 
         # loss function specific metrics
