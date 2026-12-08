@@ -21,6 +21,8 @@ RIGHT = 1
 
 EDGES_PER_NODE = 4
 
+BIG_FINITE_NUMBER = 1000
+
 WANDB_LEGAL_TYPES = (int, str, list, float, bool)
 LossFunction = torch.nn.Module
 

@@ -1,6 +1,6 @@
 from utilities import try_loading_state, save_state_and_config, try_loading_config, sort_tensor_by_indices
 from torch_datasets import get_dataset_and_loader
-from constants_and_types import ConfigObject, TrainingState
+from constants_and_types import ConfigObject, TrainingState, BIG_FINITE_NUMBER
 from accelerate import Accelerator
 from tqdm.auto import tqdm
 import plotly.express as px
@@ -160,6 +160,19 @@ def train(config: ConfigObject):
             metrics["constant_fn_loss"] = loss_function.constant_fn_loss(num_knots)
             metrics["collision_count"]  = collision_count
 
+        elif type(loss_function) is loss_functions.LeJEPALoss:
+            # calculate the mean embedding for each knot, then calculate pairwise distances
+            means = torch.mean(saved_embeddings, dim=1)
+            distances = torch.cdist(means, means).detach().cpu()
+
+            # get the minimum distance that is off diagonal
+            # we add the large identity to make sure the diagonal isn't picked
+            min_distance = (
+                distances + BIG_FINITE_NUMBER*torch.eye(distances.shape[0])
+            ).min()
+
+            metrics["minimum_distance"] = min_distance
+
         if epoch % config.logging_frequency == 0:
             # loss function specific metrics
             if type(loss_function) is loss_functions.SimCLRLoss:
@@ -174,10 +187,6 @@ def train(config: ConfigObject):
                     top_quad_rounded.tolist(), zmin=0, zmax=1
                 )
             elif type(loss_function) is loss_functions.LeJEPALoss:
-                # calculate the mean embedding for each knot, then calculate pairwise distances
-                means = torch.mean(saved_embeddings, dim=1)
-                distances = torch.cdist(means, means).detach().cpu()
-
                 metrics["pw_distance_of_embedding_means"] = px.imshow(
                     distances
                 )
