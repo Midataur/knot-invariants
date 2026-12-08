@@ -178,8 +178,6 @@ def train(config: ConfigObject):
                 means = torch.mean(saved_embeddings, dim=1)
                 distances = torch.cdist(means, means).detach().cpu()
 
-                print(f"\n\nshapes! {saved_embeddings.shape} {means.shape} {distances.shape}\n\n")
-
                 metrics["pw_distance_of_embedding_means"] = px.imshow(
                     distances
                 )
