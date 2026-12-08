@@ -100,7 +100,7 @@ def train(config: ConfigObject):
         
         for views, indices in tqdm(dataloader, disable=not accelerator.is_local_main_process):
             # get rid of the weird extra dimension that gets addded for some reason
-            num_batches, num_views, _, __   = views.shape
+            num_batches, _, num_views, __   = views.shape
             
             view_codes       = views.reshape((num_batches, num_views, -1))
             reshaped_indices = indices.reshape((num_batches, num_views, -1))
