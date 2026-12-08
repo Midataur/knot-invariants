@@ -141,12 +141,20 @@ class BasicTransformer(nn.Module):
         )
 
     def forward(self, input_tensor: torch.Tensor):
-        batch, input_length = input_tensor.shape
+        x = input_tensor
 
-        # idx and targets are both (batch, input_length) tensor of integers
-        tok_emb = self.token_embedding_table(input_tensor)                   # (batch, input_length, embedding)
+        if input_tensor.ndim == 3:
+            # the input tensor is shape (batch, views, input_length)
+            # we need to convert this to (batch * views, input_length)
+            true_batch, views, input_length = input_tensor.shape
+            x = x.reshape((true_batch * views, input_length))
+
+        batch, input_length = x.shape
+
+        # idx and targets are both (batch, input_length) tensor of integers (assuming no)
+        tok_emb = self.token_embedding_table(x)                   # (batch, input_length, embedding)
         pos_emb = self.position_embedding(
-            torch.arange(input_length, device=input_tensor.device)           # (input_length, embedding)
+            torch.arange(input_length, device=x.device)           # (input_length, embedding)
         ) 
 
         x = tok_emb + pos_emb                                                # (batch, input_length, embedding)
@@ -164,6 +172,12 @@ class BasicTransformer(nn.Module):
         # potentially normalise the outputs
         if self.config.normalize_outputs:
             logits = torch.nn.functional.normalize(logits, dim=-1)           # (batch, proj_dim)
+
+        # convert back to the rank three tensor if needed
+        if input_tensor.ndim == 3:
+            # the input tensor is shape (batch, views, input_length)
+            # we need to convert this to (batch * views, input_length)
+            logits = logits.reshape((true_batch, views, -1))
 
         return logits
 

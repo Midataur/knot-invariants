@@ -5,8 +5,17 @@ from tqdm import tqdm
 from pd_utils import *
 from pd_transformations import *
 from constants_and_types import *
-import torch_geometric as tg
+
 import torch
+
+# suppress the annoying warning
+import warnings
+warnings.filterwarnings(
+    "ignore",
+    message=r"`torch\.jit\.script` is not supported",
+    category=FutureWarning,
+)
+import torch_geometric as tg
 
 GC_IDENTIFIER = "invariant:Gauss_Code"
 PD_IDENTIFIER = "invariant:PD_Presentation"

@@ -60,8 +60,8 @@ class KnotDataWithTransforms(Dataset):
             
             views.append(view)
 
-        views   = torch.tensor(views,  dtype=int)
-        indices = torch.tensor(idx,    dtype=int).reshape((-1, 1))
+        views   = torch.tensor(views, dtype=int)
+        indices = torch.tensor(idx,   dtype=int).reshape((-1, 1))
 
         return (
             views,
