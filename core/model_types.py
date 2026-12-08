@@ -151,7 +151,7 @@ class BasicTransformer(nn.Module):
 
         batch, input_length = x.shape
 
-        print(f"\n\n\nCL{self.context_length}\nIL{input_length}\n\n\n")
+        print(f"\n\n\nSH {input_tensor.shape}\nCL {self.context_length}\nIL {input_length}\n\n\n")
 
         # idx and targets are both (batch, input_length) tensor of integers (assuming no)
         tok_emb = self.token_embedding_table(x)                   # (batch, input_length, embedding)
