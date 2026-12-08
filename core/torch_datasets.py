@@ -14,6 +14,8 @@ class KnotDataWithTransforms(Dataset):
         self.max_crossings = config.max_crossings
         self.seed_knots = seed_knots
 
+        self.n_views = config.n_views
+
         # derived quantities
         self.max_input_size, _ = config.get_transformer_details()
         self.empty_token = config.get_empty_token()
@@ -23,6 +25,7 @@ class KnotDataWithTransforms(Dataset):
 
         # can be used by various other functions
         self.training_state = training_state
+
 
     def __len__(self):
         return len(self.seed_knots)
@@ -36,13 +39,13 @@ class KnotDataWithTransforms(Dataset):
         # get the requested knots
         relevant_knots: list[Knot] = [self.seed_knots[index] for index in idx]
 
-        pairs = []
+        views = []
 
-        # get the transformed pairs
+        # get the transformed views
         for knot in relevant_knots:
-            pair = []
+            view = []
 
-            for _ in range(2):
+            for _ in range(self.n_views):
                 # mix up the diagram
                 transformed_code = self.mixer_to_use(
                     knot.pd_code,
@@ -51,22 +54,17 @@ class KnotDataWithTransforms(Dataset):
                 )
 
                 # save the relabelled code with padding
-                pair.append(pad_list(
+                view.append(pad_list(
                     transformed_code, self.max_input_size, self.empty_token
                 ))
             
-            pairs.append(pair)
+            views.append(view)
 
-        # unzip the pairs
-        first_codes, second_codes = unzip(pairs)
-
-        first_codes  = torch.tensor(first_codes,  dtype=int)
-        second_codes = torch.tensor(second_codes, dtype=int)
-        indices      = torch.tensor(idx,          dtype=int).reshape((-1, 1))
+        views   = torch.tensor(views,  dtype=int)
+        indices = torch.tensor(idx,    dtype=int).reshape((-1, 1))
 
         return (
-            first_codes,
-            second_codes,
+            views,
             indices
         )
     

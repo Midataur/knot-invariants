@@ -1,0 +1,137 @@
+from constants_and_types import *
+import torch
+
+class SimCLRLoss(torch.nn.Module):
+    """
+        An implementation of the SimCLR loss function from Chen et al (2020).
+
+        Note: the paper calls this NT-Xent (normalised temperature scaled cross-entropy loss).
+    """
+
+    def __init__(self, temperature: float):
+        super().__init__()
+
+        # save the paramters for later
+        self.temperature = temperature
+
+    def calculate_similarities(self, first: torch.Tensor, second: torch.Tensor) -> torch.Tensor:
+        """
+            Calculates the normalised dot product similarity matrix.
+        """
+        # concatenate into one matrix
+        combined = torch.cat((first, second))
+
+        # compute normalised dot-product similarity
+        row_normalised = torch.nn.functional.normalize(combined) # (2B, E)
+        similarities =  row_normalised @ row_normalised.transpose(0, 1) # (2B, 2B)
+
+        return similarities
+
+    def forward(self, embeddings: torch.Tensor) -> torch.Tensor:
+        """
+            Assumes that `embeddings` is tensor of shape `(B, 2, E)`, where
+            `B` is the batch-size and `E` is the final embedding dimension.
+
+            The second dimension should be the two different embeddings for each pair.
+        """
+        # split the views into first and second embeddings
+        first  = embeddings[:, 0, :]
+        second = embeddings[:, 1, :]
+
+        # compute the logits (the arguments for the exponentials)
+        similarities = self.calculate_similarities(first, second)
+        logits = similarities/self.temperature # (2B, 2B)
+
+        # set the diagonal to -infty.
+        # this has the same effect as the the denominator
+        # indicator function in the original paper.
+        logits -= torch.zeros(logits.shape, device=logits.device).fill_diagonal_(float("inf"))
+
+        # create a tensor describing where the other thing in the pair is.
+        # this acts as the "class label" for cross entropy loss.
+        num_rows = first.shape[0]
+        index = torch.arange(num_rows, device=logits.device)
+        targets = torch.cat((index+num_rows, index))
+
+        # compute the cross entropy loss
+        return torch.nn.functional.cross_entropy(logits, targets)
+
+class SIGReg(torch.nn.Module):
+    """
+        Taken directly from https://github.com/galilai-group/lejepa/blob/main/MINIMAL.md.
+    """
+
+    def __init__(self, knots=17):
+        super().__init__()
+        t = torch.linspace(0, 3, knots, dtype=torch.float32)
+        dt = 3 / (knots - 1)
+        weights = torch.full((knots,), 2 * dt, dtype=torch.float32)
+        weights[[0, -1]] = dt
+        window = torch.exp(-t.square() / 2.0)
+        self.register_buffer("t", t)
+        self.register_buffer("phi", window)
+        self.register_buffer("weights", weights * window)
+
+    def forward(self, proj):
+        A = torch.randn(proj.size(-1), 256, device=proj.device, dtype=proj.dtype)
+        A = A.div_(A.norm(p=2, dim=0))
+
+        x_t = (proj @ A).unsqueeze(-1) * self.t
+        err = (x_t.cos().mean(-3) - self.phi).square() + x_t.sin().mean(-3).square()
+        statistic = (err @ self.weights.to(
+            device=proj.device, dtype=proj.dtype
+        )) * proj.size(-2)
+
+        return statistic.mean()
+    
+class LeJEPALoss(torch.nn.Module):
+    """
+        An implementation of the LeJEPA loss.
+
+        0<= lambda <= is a parameter controlling the tradeoff between
+        the SIGReg term and the prediction loss term.
+
+        lambda = 0 is entirely SIGReg.
+
+        lambda = 1 is entirely prediction loss.
+
+        `knots` passes through to SIGReg. You should be fine to leave it alone.
+    """
+
+    def __init__(self, lambd: float, knots: int = 17):
+        super().__init__()
+
+        self.lambd = lambd
+        self.SIGReg = SIGReg(knots)
+
+    def forward(self, embeddings: torch.Tensor):
+        """
+            Actually calculates the loss.
+
+            `embeddings` should be a tensor of shape (B, V, d), where:
+                * B is the batchsize.
+                * V is the number of views (randomised diagrams) per seed diagram.
+                * d is the embedding/representation dimension.
+        """
+
+        # get dimensions
+        B, V, d = embeddings.shape
+
+        # get centers
+        centers = embeddings.mean(dim=1) # (B, d)
+
+        # get mean square distance
+        mean_distance = embeddings - centers.unsqueeze(1)
+        mean_squared = mean_distance.square().sum()
+
+        # compute L_pred
+        L_pred = mean_squared/V
+
+        # compute SIGReg loss
+        L_sigreg = self.SIGReg(embeddings)
+
+        # return LeJEPA loss
+        return (
+            (self.lambd/V)*L_pred +
+            (1 - self.lambd)*L_sigreg/B
+        )

@@ -1,5 +1,6 @@
 from pd_utils import EDGES_PER_NODE, pd_canonical_form
 from constants_and_types import Knot, ConfigObject
+import core.loss_functions as loss_functions
 import torch
 import functools
 import mixer
@@ -7,7 +8,7 @@ import mixer
 # set up the mixer
 TRAIN_NO_MORE_THAN = 11 # the maximum number of crossings in the og diagram
 
-n_mix_steps = 16
+n_mix_steps = 4
 max_crossings = 20
 
 hamiltonian = functools.partial(
@@ -58,7 +59,7 @@ scheduler = functools.partial(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "16-move-no-RL-no-sym-LT11-7",
+    model_name        = "4-move-lejepa-LT11-1",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -81,7 +82,8 @@ CONFIG = ConfigObject(
     n_mix_steps       = n_mix_steps,
     mixer_to_use      = mixer_to_use,
 
-    simclr_temp       = 0.07,
+    n_views           = 2,
+    loss_fn           = loss_functions.LeJEPALoss(lambd=0.05),
     optimizer         = optimiser,
     scheduler         = scheduler,
     logging_frequency = 100,

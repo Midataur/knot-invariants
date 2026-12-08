@@ -78,56 +78,7 @@ def format_for_pytorch_geo(to_format, new_shape=None, new_type=torch.float):
     if new_shape is not None:
         tensor = tensor.reshape(new_shape)
     
-    return tensor.t().contiguous().type(new_type)
-
-class SimCLRLoss(torch.nn.Module):
-    """
-        An implementation of the SimCLR loss function from Chen et al (2020).
-
-        Note: the paper calls this NT-Xent (normalised temperature scaled cross-entropy loss).
-    """
-
-    def __init__(self, temperature: float):
-        super().__init__()
-
-        # save the paramters for later
-        self.temperature = temperature
-
-    def calculate_similarities(self, first: torch.Tensor, second: torch.Tensor) -> torch.Tensor:
-        """
-            Calculates the normalised dot product similarity matrix.
-        """
-        # concatenate into one matrix
-        combined = torch.cat((first, second))
-
-        # compute normalised dot-product similarity
-        row_normalised = torch.nn.functional.normalize(combined) # (2B, E)
-        similarities =  row_normalised @ row_normalised.transpose(0, 1) # (2B, 2B)
-
-        return similarities
-
-    def forward(self, first: torch.Tensor, second: torch.Tensor) -> torch.Tensor:
-        """
-            Assumes that `first` and `second` are tensors of shape `(B,E)`, where
-            `B` is the batch-size and `E` is the final embedding dimension.
-        """
-        # compute the logits (the arguments for the exponentials)
-        similarities = self.calculate_similarities(first, second)
-        logits = similarities/self.temperature # (2B, 2B)
-
-        # set the diagonal to -infty.
-        # this has the same effect as the the denominator
-        # indicator function in the original paper.
-        logits -= torch.zeros(logits.shape, device=logits.device).fill_diagonal_(float("inf"))
-
-        # create a tensor describing where the other thing in the pair is.
-        # this acts as the "class label" for cross entropy loss.
-        num_rows = first.shape[0]
-        index = torch.arange(num_rows, device=logits.device)
-        targets = torch.cat((index+num_rows, index))
-
-        # compute the cross entropy loss
-        return torch.nn.functional.cross_entropy(logits, targets)        
+    return tensor.t().contiguous().type(new_type)   
 
 ### NON-ML ###
 

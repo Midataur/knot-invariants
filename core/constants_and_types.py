@@ -1,5 +1,6 @@
 from collections.abc import Callable, Sequence
 from typing import NamedTuple
+import torch
 import math
 
 CONFIG_FILE_NAME = "config.pickle"
@@ -21,6 +22,7 @@ RIGHT = 1
 EDGES_PER_NODE = 4
 
 WANDB_LEGAL_TYPES = (int, str, list, float, bool)
+LossFunction = torch.nn.Module
 
 class Knot(NamedTuple):
     """
@@ -72,12 +74,12 @@ class ConfigObject(NamedTuple):
 
     # the next few are training parameters
 
+    n_views: int              # how many different views to generate per datapoint (SimCLR requires 2)
     optimizer: any            # the optimiser to use. expects a partial function.
     scheduler: any            # the scheduler to use. expects a partial function.
+    loss_fn: LossFunction     # the loss function to use              
     batchsize: int            # common bottleneck for training speed. good starting value: 64. 
     logging_frequency: int    # how frequently to log expensive operations, such as the similarity matrix.
-
-    simclr_temp: float        # the temperature used in the simclr loss function.
 
     # the next few are mixer parameters
 

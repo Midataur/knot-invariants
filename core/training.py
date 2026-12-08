@@ -1,10 +1,11 @@
-from utilities import try_loading_state, save_state_and_config, try_loading_config, SimCLRLoss, sort_tensor_by_indices
+from utilities import try_loading_state, save_state_and_config, try_loading_config, sort_tensor_by_indices
 from torch_datasets import get_dataset_and_loader
 from constants_and_types import ConfigObject, TrainingState
 from accelerate import Accelerator
 from tqdm.auto import tqdm
 import plotly.express as px
 import model_types
+import loss_functions
 import torch
 import random
 import wandb
@@ -36,9 +37,7 @@ def train(config: ConfigObject):
     dataset, dataloader = get_dataset_and_loader(config, verbose=accelerator.is_local_main_process)
 
     # Define the loss function
-    loss_function = SimCLRLoss(
-        temperature=config.simclr_temp
-    )
+    loss_function = config.loss_fn
 
     # Define the optimizer and scheduler
     optimizer = config.optimizer(
@@ -99,23 +98,21 @@ def train(config: ConfigObject):
         # (they're shuffled by the dataloader).
         saved_indices = torch.empty((0, 1), device=accelerator.device)
         
-        for first, second, indices in tqdm(dataloader, disable=not accelerator.is_local_main_process):
-            # get rid of the weird third dimension that gets addded for some reason
-            num_rows, _, __   = first.shape
+        for views, indices in tqdm(dataloader, disable=not accelerator.is_local_main_process):
+            # get rid of the weird extra dimension that gets addded for some reason
+            num_batches, num_views, _, __   = views.shape
             
-            first_codes      = first.reshape((num_rows, -1))
-            second_codes     = second.reshape((num_rows, -1))
-            reshaped_indices = indices.reshape((num_rows, -1))
+            views_codes      = views.reshape((num_batches, num_views -1))
+            reshaped_indices = indices.reshape((num_batches, num_views, -1))
 
             # zero the gradients
             optimizer.zero_grad()  
 
             # calculate the embeddings
-            first_embedded = model(first_codes)
-            second_embedded = model(second_codes)
+            views_embedded = model(views_codes)
 
             # get the loss
-            loss = loss_function(first_embedded, second_embedded)
+            loss = loss_function(views_embedded)
 
             # do backprop
             accelerator.backward(loss)
@@ -126,7 +123,7 @@ def train(config: ConfigObject):
             num_batches += 1
 
             # save embeddings for later
-            saved_embeddings = torch.cat((saved_embeddings, first_embedded))
+            saved_embeddings = torch.cat((saved_embeddings, views_embedded))
             saved_indices = torch.cat((saved_indices, reshaped_indices))
 
         train_loss = total_loss / num_batches
@@ -134,39 +131,45 @@ def train(config: ConfigObject):
         # put the saved embeddings back in the correct order
         saved_embeddings = sort_tensor_by_indices(saved_embeddings, saved_indices)
 
-        # calculate number of false negatives
-        similarity_matrix = loss_function.calculate_similarities(
-            saved_embeddings, saved_embeddings
-        )
-
         num_knots = len(dataset)
-        similarity_matrix_top_quad = similarity_matrix[:num_knots, :num_knots]
-        top_quad_rounded = similarity_matrix_top_quad.round()
-
-        # we subtract of identities and divide by two.
-        # this gives the number of non-zero entries above the diagonal.
-        collision_count = (top_quad_rounded.sum() - num_knots)/2
 
         metrics = {
             "loss": train_loss,
             "current_lr": scheduler.get_last_lr()[0],
-            "tensor_shape": first_embedded.shape,
-            "orthogonal_loss": config.orthogonal_loss(num_knots),
-            "constant_fn_loss": config.constant_fn_loss(num_knots),
-            "collision_count": collision_count
+            "tensor_shape": views_embedded.shape,
         }
 
-        if epoch % config.logging_frequency == 0:
-            # log the top quadrant
-            metrics["similarity_matrix_top_quadrant"] = px.imshow(
-                similarity_matrix_top_quad.tolist(), zmin=0, zmax=1
+        # loss function specific metrics
+        if type(loss_function) is loss_functions.SimCLRLoss:
+            # calculate number of false negatives
+            similarity_matrix = loss_function.calculate_similarities(
+                saved_embeddings, saved_embeddings
             )
+            
+            similarity_matrix_top_quad = similarity_matrix[:num_knots, :num_knots]
+            top_quad_rounded = similarity_matrix_top_quad.round()
 
-            # log the rounded matrix
-            # rounding tells us "are these more same or more different?"
-            metrics["similarity_matrix_top_quadrant_rounded"] = px.imshow(
-                top_quad_rounded.tolist(), zmin=0, zmax=1
-            )
+            # we subtract of identities and divide by two.
+            # this gives the number of non-zero entries above the diagonal.
+            collision_count = (top_quad_rounded.sum() - num_knots)/2
+
+            metrics["orthogonal_loss"]  = config.orthogonal_loss(num_knots)
+            metrics["constant_fn_loss"] = config.constant_fn_loss(num_knots)
+            metrics["collision_count"]  = collision_count
+
+        if epoch % config.logging_frequency == 0:
+            # loss function specific metrics
+            if type(loss_function) is loss_functions.SimCLRLoss:
+                # log the top quadrant
+                metrics["similarity_matrix_top_quadrant"] = px.imshow(
+                    similarity_matrix_top_quad.tolist(), zmin=0, zmax=1
+                )
+
+                # log the rounded matrix
+                # rounding tells us "are these more same or more different?"
+                metrics["similarity_matrix_top_quadrant_rounded"] = px.imshow(
+                    top_quad_rounded.tolist(), zmin=0, zmax=1
+                )
 
             # save embedding pictures so we can make gifs later
 
