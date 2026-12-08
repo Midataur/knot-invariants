@@ -102,14 +102,14 @@ def train(config: ConfigObject):
             # get rid of the weird extra dimension that gets addded for some reason
             num_batches, num_views, _, __   = views.shape
             
-            views_codes      = views.reshape((num_batches, num_views -1))
+            view_codes       = views.reshape((num_batches, num_views, -1))
             reshaped_indices = indices.reshape((num_batches, num_views, -1))
 
             # zero the gradients
             optimizer.zero_grad()  
 
             # calculate the embeddings
-            views_embedded = model(views_codes)
+            views_embedded = model(view_codes)
 
             # get the loss
             loss = loss_function(views_embedded)
