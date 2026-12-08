@@ -15,14 +15,9 @@ def train(config: ConfigObject):
         The main model training function.
     """
 
-    accelerator = Accelerator()
+    accelerator = Accelerator(log_with="wandb")
 
-    if accelerator.is_local_main_process:
-        print("Logging in...")
-        wandb.login()
-
-        # load the data
-        print("Loading data...")
+    accelerator.print("Loading data...")
 
     # set seed for deterministic behaviour
     torch.manual_seed(config.random_seed)
@@ -56,27 +51,28 @@ def train(config: ConfigObject):
     # try loading the state
     try_loading_state(config, accelerator)
 
-    if accelerator.is_local_main_process:
-        # train the model
-        # start a new wandb run to track this script
-        wandb.init(
-            # set the wandb project where this run will be logged
-            project=config.wandb_project,
+    # train the model
+    # start a new wandb run to track this script
+    accelerator.init_trackers(
+        # set the wandb project where this run will be logged
+        project=config.wandb_project,
 
-            # track run hyperparameters and metadata
-            config=config.as_wandb_legal_dict(),
-            settings=wandb.Settings(),
-            resume="allow",
-            id=config.model_name
-        )
+        # track run hyperparameters and metadata
+        config=config.as_wandb_legal_dict(),
+        settings=wandb.Settings(),
+        resume="allow",
+        id=config.model_name
+    )
 
-        # log model gradients
-        wandb.watch(
-            model, 
-            loss_function, 
-            log_freq=config.logging_frequency, 
-            log="all"
-        )
+    wandb_track = accelerator.get_tracker("wandb", unwrap=True)
+
+    # log model gradients
+    wandb_track.watch(
+        model, 
+        loss_function, 
+        log_freq=config.logging_frequency, 
+        log="all"
+    )
 
     last_train_loss = dataloader.dataset.training_state.current_loss
 
@@ -218,7 +214,7 @@ def train(config: ConfigObject):
             )
 
             # log metrics to wandb
-            wandb.log(metrics)
+            accelerator.log(metrics)
             
         # always save the model
         accelerator.wait_for_everyone()
@@ -229,4 +225,5 @@ def train(config: ConfigObject):
 
         # potentially quit if we need to
         if config.max_epochs is not None and epoch > config.max_epochs:
+            accelerator.end_training()
             break
