@@ -243,8 +243,8 @@ def sort_knots(knots: list[Knot]):
 
 def sort_tensor_by_indices(to_sort: torch.Tensor, indices: torch.Tensor):
     """
-        Takes in an n x m tensor and an n x 1 tensor of indices.
-        Returns the tensor with the rows sorted by the order of indices.
+        Takes in an n x ... tensor and an n x 1 tensor of indices.
+        Returns the tensor with the outermost dimension sorted by the order of indices.
 
         A roughly equivalent expression for lists
         is `unzip(sort(zip(indices, to_sort)))[1]`.
@@ -254,8 +254,16 @@ def sort_tensor_by_indices(to_sort: torch.Tensor, indices: torch.Tensor):
         Retrieved 2026-10-08, License - CC BY-SA 4.0
     """
 
+    assert(to_sort.shape[0] == indices.shape[0])
+
     # make sure indices are the right types
     indices = indices.to(dtype=to_sort.dtype)
+
+    # make sure they have the right shape
+    desired_shape = [1 for x in to_sort.shape]
+    desired_shape[0] = indices.shape[0]
+    indices = indices.reshape(desired_shape)
+    indices = indices.broadcast_to(to_sort.shape)
 
     # append the indices to the last column
     intermediate = torch.cat((to_sort, indices), dim=1)
