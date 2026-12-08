@@ -109,7 +109,7 @@ class BasicTransformer(nn.Module):
         self.config = config
 
         # derive some quantities
-        context_length, vocab_size = config.get_transformer_details()
+        self.context_length, self.vocab_size = config.get_transformer_details()
 
         # extract some config variables
         n_embed  = config.n_embed
@@ -117,8 +117,8 @@ class BasicTransformer(nn.Module):
         proj_dim = config.proj_dim
 
         # create embeddings
-        self.token_embedding_table = nn.Embedding(vocab_size, n_embed)
-        self.position_embedding = nn.Embedding(context_length, n_embed)
+        self.token_embedding_table = nn.Embedding(self.vocab_size, n_embed)
+        self.position_embedding = nn.Embedding(self.context_length, n_embed)
 
         # this is just a place to attach a hook
         self.embed_hook = nn.Identity()
@@ -132,7 +132,7 @@ class BasicTransformer(nn.Module):
         # the projection layer.
         # applying a single MLP layer at the end improves the quality
         # of the representation the layer before this (see original SimCLR paper section 4.2).
-        aggregated_dim = context_length*n_embed
+        aggregated_dim = self.context_length*n_embed
 
         self.projection = nn.Sequential(
             nn.Linear(aggregated_dim, aggregated_dim, bias=True),
@@ -150,6 +150,8 @@ class BasicTransformer(nn.Module):
             x = x.reshape((true_batch * views, input_length))
 
         batch, input_length = x.shape
+
+        print(f"\n\n\nCL{self.context_length}\nIL{input_length}\n\n\n")
 
         # idx and targets are both (batch, input_length) tensor of integers (assuming no)
         tok_emb = self.token_embedding_table(x)                   # (batch, input_length, embedding)
