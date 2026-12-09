@@ -45,7 +45,7 @@ def get_train_set(knots: list[Knot]):
 optimiser = functools.partial(
     torch.optim.AdamW,
     lr=3*(10**-5), # learning rate
-    weight_decay=0.01
+    weight_decay=0.001
 )
 
 MAX_EPOCHS = 5000
@@ -59,7 +59,7 @@ scheduler = functools.partial(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "4-move-lejepa-LT11-12",
+    model_name        = "4-move-lejepa-LT11-13",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
