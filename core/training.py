@@ -179,11 +179,10 @@ def train(config: ConfigObject):
             # this line suggested by Claude, 9/12/2026
             off_diagonal_distances = distances[~torch.eye(distances.shape[0], dtype=torch.bool)].tolist()
 
-            print("min", min(off_diagonal_distances), "max", max(off_diagonal_distances))
-
-            print("\n"*4,len(off_diagonal_distances), type(off_diagonal_distances),"\n"*4)
-
-            metrics["parwise_CoM_distances_histogram"] = wandb.Histogram(sequence=off_diagonal_distances)
+            metrics["parwise_CoM_distances_histogram"] = wandb.Histogram(
+                sequence=off_diagonal_distances,
+                num_bins=64
+            )
 
             # next, take each set of views for each knot and compute the diameter of this set
             # then, plot the diameters as a histogram
