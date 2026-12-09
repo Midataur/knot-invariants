@@ -176,10 +176,10 @@ def train(config: ConfigObject):
             # log the distances between means as a histogram
             off_diagonal_distances = []
 
-            for i in range(distances.shape[0]):
-                for j in range(distances.shape[1]):
-                    if i != j:
-                        off_diagonal_distances.append(distances[i][j].item())
+            # this line suggested by Claude, 9/12/2026
+            off_diagonal_distances = distances[~torch.eye(distances.shape[0], dtype=torch.bool)].tolist()
+
+            print("min", min(off_diagonal_distances), "max", max(off_diagonal_distances))
 
             print("\n"*4,len(off_diagonal_distances), type(off_diagonal_distances),"\n"*4)
 
