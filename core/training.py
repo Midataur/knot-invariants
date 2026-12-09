@@ -179,7 +179,7 @@ def train(config: ConfigObject):
             for i in range(distances.shape[0]):
                 for j in range(distances.shape[1]):
                     if i != j:
-                        off_diagonal_distances.append(distances[i][j].item().cpu())
+                        off_diagonal_distances.append(distances[i][j].item())
 
             metrics["parwise_CoM_distances_histogram"] = wandb.Histogram(sequence=off_diagonal_distances)
 
