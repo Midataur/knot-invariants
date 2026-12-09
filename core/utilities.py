@@ -2,6 +2,7 @@ from collections import defaultdict as dd
 from collections.abc import Iterable
 from accelerate import Accelerator
 from constants_and_types import *
+import pandas as pd
 import torch
 import pickle
 import os
@@ -261,3 +262,36 @@ def sort_tensor_by_indices(to_sort: torch.Tensor, indices: torch.Tensor):
 
     # apply it to the outermost dimension only; works for any rank
     return to_sort[order.to(to_sort.device)]
+
+def save_tensor_as_csv(to_save: torch.Tensor, folder: str, filename: str):
+    """
+        Takes in a tensor and saves it as a csv at the desired location.
+
+        The tensor can be 1, 2, or 3 dimensional. If it has shape `(A, B, C)`
+        then it will be reshaped to `(A*B, C)` before saving.
+
+        The folder is created if it doesn't exist. 
+        `filename` should not include `.csv`, this is automatically appended.
+    """
+
+    to_save = to_save.detach().cpu()
+    
+    if to_save.ndim == 1:
+       to_save = torch.atleast_2d(to_save)
+
+    elif to_save.ndim == 3:
+        # reshape as in docstring
+        A, B, C = to_save.shape
+        to_save = to_save.reshape(A*B, C)
+
+    elif to_save.ndim > 3:
+        raise Exception("Only dimensions 1, 2, and 3 are supported")
+    
+    filepath = f"{folder}/{filename}.csv"
+
+    if not os.path.exists(folder):
+        os.mkdir(folder)
+
+    to_save = to_save.numpy()
+    df = pd.DataFrame(to_save)
+    df.to_csv(filepath, index=False, header=False)

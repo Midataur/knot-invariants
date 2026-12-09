@@ -5,10 +5,11 @@ run_data/train/*.json
 run_data/val/*.json
 datasets/raw_dir/*
 datasets/processed_dir/*
-model_saves/*
+model_saves
 *.zip
 *.experiments/sh
 downloadmodel.sh
 venv
 .venv
 *.pyc
+embedding_saves/

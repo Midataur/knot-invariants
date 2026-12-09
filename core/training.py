@@ -1,11 +1,11 @@
-from utilities import try_loading_state, save_state_and_config, try_loading_config, sort_tensor_by_indices
-from torch_datasets import get_dataset_and_loader
+from utilities import try_loading_state, save_state_and_config, try_loading_config, sort_tensor_by_indices, save_tensor_as_csv
 from constants_and_types import ConfigObject, TrainingState, BIG_FINITE_NUMBER
+from torch_datasets import get_dataset_and_loader
 from accelerate import Accelerator
 from tqdm.auto import tqdm
 import plotly.express as px
-import model_types
 import loss_functions
+import model_types
 import torch
 import random
 import wandb
@@ -251,6 +251,15 @@ def train(config: ConfigObject):
         # always save the model
         accelerator.wait_for_everyone()
         save_state_and_config(config, accelerator)
+
+        if accelerator.is_local_main_process:
+            # save the data
+            folder = f"{config.PATH}/embedding_saves/"
+
+            save_tensor_as_csv(
+                saved_embeddings, folder, 
+                filename=f"{config.model_name}_epoch_{epoch}"
+            )
 
         # learning rate scheduling
         scheduler.step(epoch=epoch)

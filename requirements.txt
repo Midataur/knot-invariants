@@ -78,7 +78,7 @@ opentelemetry-proto==1.45.0
 opentelemetry-sdk==1.45.0
 opentelemetry-semantic-conventions==0.66b0
 packaging==26.0
-pandas==2.3.3
+pandas==3.1.2
 parso==0.8.6
 peewee==4.0.5
 pexpect==4.9.0
