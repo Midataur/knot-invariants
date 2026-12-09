@@ -173,6 +173,25 @@ def train(config: ConfigObject):
 
             metrics["minimum_distance"] = min_distance
 
+            # log the distances between means as a histogram
+            off_diagonal_distances = []
+
+            for i in range(distances.shape[0]):
+                for j in range(distances.shape[1]):
+                    if i != j:
+                        off_diagonal_distances.append(distances[i][j].item().cpu())
+
+            metrics["parwise_CoM_distances_histogram"] = wandb.Histogram(sequence=off_diagonal_distances)
+
+            # next, take each set of views for each knot and compute the diameter of this set
+            # then, plot the diameters as a histogram
+            diameters = torch.cdist(
+                saved_embeddings, saved_embeddings
+            ).max(dim=-1).values.max(dim=-1).values.tolist()
+
+            metrics["view_ball_diameter_histogram"] = wandb.Histogram(sequence=diameters)
+
+
         if epoch % config.logging_frequency == 0:
             # loss function specific metrics
             if type(loss_function) is loss_functions.SimCLRLoss:
