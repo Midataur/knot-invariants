@@ -181,6 +181,8 @@ def train(config: ConfigObject):
                     if i != j:
                         off_diagonal_distances.append(distances[i][j].item())
 
+            print("\n"*4,off_diagonal_distances,"\n"*4)
+
             metrics["parwise_CoM_distances_histogram"] = wandb.Histogram(sequence=off_diagonal_distances)
 
             # next, take each set of views for each knot and compute the diameter of this set
