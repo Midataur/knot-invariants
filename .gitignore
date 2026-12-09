@@ -13,3 +13,4 @@ venv
 .venv
 *.pyc
 embedding_saves/
+.DS_Store
