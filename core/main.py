@@ -8,7 +8,7 @@ import mixer
 # set up the mixer
 TRAIN_NO_MORE_THAN = 11 # the maximum number of crossings in the og diagram
 
-n_mix_steps = 4
+n_mix_steps = 1
 max_crossings = 20
 
 hamiltonian = functools.partial(
@@ -59,7 +59,7 @@ scheduler = functools.partial(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "4-move-lejepa-LT11-19",
+    model_name        = "1-move-lejepa-LT11-1",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -82,8 +82,8 @@ CONFIG = ConfigObject(
     n_mix_steps       = n_mix_steps,
     mixer_to_use      = mixer_to_use,
 
-    n_views           = 12,
-    loss_fn           = loss_functions.LeJEPALoss(lambd=0.5),
+    n_views           = 8,
+    loss_fn           = loss_functions.LeJEPALoss(lambd=0.1),
     optimizer         = optimiser,
     scheduler         = scheduler,
     logging_frequency = 100,
