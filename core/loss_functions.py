@@ -98,6 +98,9 @@ class SIGReg(torch.nn.Module):
         self.register_buffer("weights", weights * window)
 
     def forward(self, proj):
+        # transpose to match the format they use
+        proj = torch.transpose(proj, 0, 1)
+
         A = torch.randn(proj.size(-1), 256, device=proj.device, dtype=proj.dtype)
         A = A.div_(A.norm(p=2, dim=0))
 
@@ -113,12 +116,12 @@ class LeJEPALoss(torch.nn.Module):
     """
         An implementation of the LeJEPA loss.
 
-        0<= lambda <= is a parameter controlling the tradeoff between
+        0<= lambda <= 1 is a parameter controlling the tradeoff between
         the SIGReg term and the prediction loss term.
 
-        lambda = 0 is entirely SIGReg.
+        lambda = 0 is entirely prediction.
 
-        lambda = 1 is entirely prediction loss.
+        lambda = 1 is entirely sigreg loss.
 
         `knots` passes through to SIGReg. You should be fine to leave it alone.
     """
@@ -154,13 +157,13 @@ class LeJEPALoss(torch.nn.Module):
         mean_squared = mean_distance.square().sum()
 
         # compute L_pred
-        L_pred = mean_squared/V
+        L_pred = mean_squared/(B*V*d)
 
         # compute SIGReg loss
         L_sigreg = self.SIGReg(embeddings)
 
         # return LeJEPA loss
         return (
-            (self.lambd/V)*L_pred +
-            (1 - self.lambd)*L_sigreg/B
+            self.lambd*L_sigreg +
+            (1 - self.lambd)*L_pred
         )
