@@ -59,7 +59,7 @@ scheduler = functools.partial(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "4-move-lejepa-LT11-15",
+    model_name        = "4-move-lejepa-LT11-16",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -76,7 +76,7 @@ CONFIG = ConfigObject(
     n_blocks          = 3,
     normalize_outputs = False,
 
-    proj_dim          = 20,
+    proj_dim          = 30,
 
     max_crossings     = max_crossings,
     n_mix_steps       = n_mix_steps,
