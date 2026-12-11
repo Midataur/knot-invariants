@@ -116,12 +116,15 @@ def train(config: ConfigObject):
             optimizer.step()
 
             # track stats
-            total_loss += loss.item()
+            total_loss += accelerator.gather_for_metrics(loss.detach()).mean().item()
             batch_count += 1
 
             # save embeddings for later
-            saved_embeddings = torch.cat((saved_embeddings, views_embedded))
-            saved_indices = torch.cat((saved_indices, reshaped_indices))
+            gathered_embeddings, gathered_indices = accelerator.gather_for_metrics(
+                (views_embedded.detach(), reshaped_indices)
+            )
+            saved_embeddings = torch.cat((saved_embeddings, gathered_embeddings))
+            saved_indices = torch.cat((saved_indices, gathered_indices))
 
         train_loss = total_loss / batch_count
 
