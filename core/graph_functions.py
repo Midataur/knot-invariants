@@ -177,10 +177,10 @@ def add_edges(graph, new_edges, new_colors):
         )
     
     # convert if we need to
-    if type(new_edges) is not torch.Tensor:
+    if not isinstance(new_edges, torch.Tensor):
         new_edges = torch.tensor(new_edges, dtype=int)
     
-    if type(new_colors) is not torch.Tensor:
+    if not isinstance(new_colors, torch.Tensor):
         new_colors = torch.tensor(new_colors, dtype=float)
 
     # add the edges

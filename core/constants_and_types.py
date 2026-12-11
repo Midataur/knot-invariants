@@ -121,7 +121,7 @@ class ConfigObject(NamedTuple):
         safe_dict = dict()
 
         for key, value in dict_rep.items():
-            if type(value) in WANDB_LEGAL_TYPES or value is None:
+            if isinstance(value, WANDB_LEGAL_TYPES) or value is None:
                 # we're chilling
                 safe_dict[key] = value
             else:

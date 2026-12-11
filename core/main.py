@@ -48,7 +48,7 @@ optimiser = functools.partial(
     weight_decay=0.001
 )
 
-MAX_EPOCHS = 3000
+MAX_EPOCHS = 6000
 
 scheduler = functools.partial(
     torch.optim.lr_scheduler.CosineAnnealingWarmRestarts,
@@ -59,7 +59,7 @@ scheduler = functools.partial(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "16-move-lejepa-LT11-fixed-1",
+    model_name        = "4-move-lejepa-LT11-fixed-1",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -83,7 +83,7 @@ CONFIG = ConfigObject(
     mixer_to_use      = mixer_to_use,
 
     n_views           = 8,
-    loss_fn           = loss_functions.LeJEPALoss(lambd=0.05),
+    loss_fn           = loss_functions.LeJEPALoss(lambd=0.1),
     optimizer         = optimiser,
     scheduler         = scheduler,
     logging_frequency = 100,

@@ -33,7 +33,7 @@ class KnotDataWithTransforms(Dataset):
     def __getitem__(self, idx):
         if torch.is_tensor(idx):
             idx = idx.tolist()
-        elif type(idx) is int:
+        elif isinstance(idx, int):
             idx = [idx]
 
         # get the requested knots
