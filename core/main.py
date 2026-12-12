@@ -87,7 +87,7 @@ CONFIG = ConfigObject(
     optimizer         = optimiser,
     scheduler         = scheduler,
     logging_frequency = 100,
-    batchsize         = 300,
+    batchsize         = 150,
 
     max_epochs        = MAX_EPOCHS,
     n_workers         = 6,
