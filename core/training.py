@@ -72,7 +72,7 @@ def train(config: ConfigObject):
             model, 
             loss_function, 
             log_freq=config.logging_frequency, 
-            log="all"
+            log="parameters"
         )
 
     last_train_loss = dataloader.dataset.training_state.current_loss
