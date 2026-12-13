@@ -57,7 +57,7 @@ scheduler = functools.partial(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "4-move-lejepa-LT11-fixed-5",
+    model_name        = "4-move-lejepa-LT11-fixed-6",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -81,7 +81,7 @@ CONFIG = ConfigObject(
     mixer_to_use      = mixer_to_use,
 
     n_views           = 8,
-    loss_fn           = loss_functions.LeJEPALoss(lambd=0.1),
+    loss_fn           = loss_functions.LeJEPALoss(lambd=0.025),
     optimizer         = optimiser,
     scheduler         = scheduler,
     logging_frequency = 100,
