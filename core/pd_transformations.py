@@ -15,18 +15,18 @@ import itertools
     The functions below are the Reidemeister moves, but for pd codes.
 """
 
-def twist(pd_code: list[int], edge_label: int, over_under: int, node_sign: int):
+def twist(pd_code: PDCode, edge_label: int, over_under: int, node_sign: int) -> PDCode:
     """
         Twists an untwisted edge, adds a crossing.
 
         This follows the conventions in the masters notes.
     """
 
-    # copy the code
-    pd_code = list(pd_code)
-
     # find where the edge is referenced
     outgoing_pos, incoming_pos = get_edge_positions_in_code(pd_code, edge_label)
+
+    # copy the code (avoid mutations)
+    pd_code = list(pd_code)
 
     # delete s from the code
     # ie. decrement all higher edges
@@ -57,9 +57,9 @@ def twist(pd_code: list[int], edge_label: int, over_under: int, node_sign: int):
     pd_code[incoming_pos] = out_label
     pd_code[outgoing_pos] = in_label
 
-    return pd_code
+    return PDCode(pd_code)
 
-def untwist(pd_code: list[int], node_number: int):
+def untwist(pd_code: PDCode, node_number: int) -> PDCode:
     """
         Untwists a twisted edge, removes a crossing.
 
@@ -104,9 +104,9 @@ def untwist(pd_code: list[int], node_number: int):
         else:
             new_code.append(item)
 
-    return new_code
+    return PDCode(new_code)
 
-def swap_twist(pd_code: list[int]):
+def swap_twist(pd_code: PDCode):
     """
         Swaps a twisted edge.
 
@@ -120,7 +120,7 @@ def swap_twist(pd_code: list[int]):
 
     return mirror_knot(pd_code)
 
-def poke(pd_code: list[int], edge_1_pos: int, edge_2_pos: int, parity: int):
+def poke(pd_code: PDCode, edge_1_pos: int, edge_2_pos: int, parity: int) -> PDCode:
     """
         Slides one edge over another. Adds two crossings.
 
@@ -207,9 +207,9 @@ def poke(pd_code: list[int], edge_1_pos: int, edge_2_pos: int, parity: int):
     new_code[edge_2_in] = o2
     new_code[edge_2_out] = i2
 
-    return new_code
+    return PDCode(new_code)
 
-def unpoke(pd_code: list[int], node_1_number: int, node_2_number: int):
+def unpoke(pd_code: PDCode, node_1_number: int, node_2_number: int):
     """
         Takes two strands that cross without intertwining and seperates them.
         Assumes that there is a genuine poke going on, may break otherwise.
@@ -249,7 +249,7 @@ def unpoke(pd_code: list[int], node_1_number: int, node_2_number: int):
     string2 = tuple(all_edges.difference(seen_already))
 
     # delete the nodes
-    new_code = (
+    new_code = list(
           pd_code[:node_1_index]
         + pd_code[node_1_index+EDGES_PER_NODE:node_2_index]
         + pd_code[node_2_index+EDGES_PER_NODE:]
@@ -262,9 +262,9 @@ def unpoke(pd_code: list[int], node_1_number: int, node_2_number: int):
         elif new_code[pos] in string2:
             new_code[pos] = string2_label
     
-    return new_code
+    return PDCode(new_code)
     
-def yang_baxter(pd_code: list[int], triangle: tuple[int, int, int]):
+def yang_baxter(pd_code: PDCode, triangle: tuple[int, int, int]):
     """
         The third Reidemeister move.
         Does not change the crossing count.
@@ -273,9 +273,6 @@ def yang_baxter(pd_code: list[int], triangle: tuple[int, int, int]):
         `triangle` should be a list of three integers,
         the labels of the three edges in the triangle.
     """
-
-    # duplicate list to avoid mutations
-    pd_code = list(pd_code)
 
     ### INFORMATION STAGE ###
 
@@ -287,6 +284,9 @@ def yang_baxter(pd_code: list[int], triangle: tuple[int, int, int]):
     intersections, strings = yb_info
     
     ### MODIFICATION STAGE
+
+    # duplicate list to avoid mutations
+    pd_code = list(pd_code)
 
     for intersection, intersection_strings in zip(
         intersections,
@@ -300,7 +300,7 @@ def yang_baxter(pd_code: list[int], triangle: tuple[int, int, int]):
             pd_code[start_index+pos] = x
         
     # done!
-    return pd_code
+    return PDCode(pd_code)
 
 
 
@@ -326,7 +326,7 @@ def internal_swap_generator(num_nodes: int, pattern: tuple[int, ...]):
         for entry in pattern:
             yield node + entry
 
-def reverse_knot(pd_code: list[int]):
+def reverse_knot(pd_code: PDCode) -> PDCode:
     """
         Swaps the traversal direction. Sends K -> -K.
     """
@@ -335,9 +335,9 @@ def reverse_knot(pd_code: list[int]):
     # Swaps position 1 with 3 and 2 with 4.
     pattern = (2, 3, 0, 1)
 
-    return [pd_code[pos] for pos in internal_swap_generator(num_nodes, pattern)]
+    return PDCode(pd_code[pos] for pos in internal_swap_generator(num_nodes, pattern))
 
-def mirror_knot(pd_code: list[int]):
+def mirror_knot(pd_code: PDCode) -> PDCode:
     """
         Swap the orientations. Sends K -> K*.
     """
@@ -347,23 +347,23 @@ def mirror_knot(pd_code: list[int]):
     # Swaps position 2 with 4.
     pattern = (0, 3, 2, 1)
 
-    return [pd_code[pos] for pos in internal_swap_generator(num_nodes, pattern)]
+    return PDCode(pd_code[pos] for pos in internal_swap_generator(num_nodes, pattern))
 
-def reverse_and_mirror_knot(pd_code: list[int]):
+def reverse_and_mirror_knot(pd_code: PDCode):
     """
         Swaps and mirrors. Sends K -> -K*.
     """
 
     return reverse_knot(mirror_knot(pd_code))
  
-def pd_identity(pd_code: list[int]):
+def pd_identity(pd_code: PDCode):
     """
         The identity. Sends K -> K.
 
-        Note: not literally the identity function, as it clones the list.
+        Note: not literally the identity function, as it clones the input.
     """
 
-    return list(pd_code)
+    return PDCode(pd_code)
 
 # for a given symmetry type, tells you the operations that form the symmetry group
 SYMMETRY_GROUP = {

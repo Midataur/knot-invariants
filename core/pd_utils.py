@@ -1,4 +1,5 @@
 from collections import defaultdict as dd
+from functools import cache
 from spherogram import Link
 from utilities import *
 import itertools
@@ -9,7 +10,7 @@ EDGE_PLACEHOLDER = -float("inf")
 
 SPHERE_EULER_CHARACTERISTIC = 2
 
-def faces_from_pd_code(pd_code: list[int]):
+def faces_from_pd_code(pd_code: PDCode):
     """
         Gets the faces in a planar diagram code.
     """
@@ -62,7 +63,8 @@ def faces_from_pd_code(pd_code: list[int]):
     
     return faces
 
-def get_other_occurrence_table(pd_code: list[int], strict=True) -> list[int] | None:
+@cache
+def get_other_occurrence_table(pd_code: PDCode, strict=True) -> tuple[int] | None:
     """
         Given a PD code, precomputes the "other occurrence" lookup table.
 
@@ -93,13 +95,14 @@ def get_other_occurrence_table(pd_code: list[int], strict=True) -> list[int] | N
         else:
             return None
 
-    return lookup
+    return tuple(lookup)
 
+@cache
 def calculate_orientations(
-        pd_code: list[int], 
+        pd_code: PDCode, 
         other_occurrence_table: list = None, 
         return_directions: bool = False
-):
+) -> list[int]:
     """
         Takes in a PD code and calculates the orientation of each node.
 
@@ -160,12 +163,13 @@ def calculate_orientations(
     # check if we want to return the raw directions instead
     if return_directions:
         return directions
-    
+
     # extract the orientations
     orientations = [directions[EDGES_PER_NODE*x+1] for x in range(n_nodes)]
     return orientations
 
-def get_edge_positions_in_code(pd_code: list[int], edge_label: int):
+@cache
+def get_edge_positions_in_code(pd_code: PDCode, edge_label: int):
     """
         Takes in a `pd_code` and an `edge_label`.
 
@@ -196,7 +200,7 @@ def get_edge_positions_in_code(pd_code: list[int], edge_label: int):
 
     return outgoing_pos, incoming_pos
 
-def next_free_edge_label(pd_code: list[int], amount: int = 1):
+def next_free_edge_label(pd_code: PDCode, amount: int = 1):
     """
         Takes in a pd_code and gives the next free edge label.
 
@@ -210,9 +214,9 @@ def next_free_edge_label(pd_code: list[int], amount: int = 1):
     if amount == 1:
         return next_avail
     
-    return [next_avail + x for x in range(amount)]
+    return tuple(next_avail + x for x in range(amount))
 
-def delete_node(pd_code: list[int], node_number: int):
+def delete_node(pd_code: PDCode, node_number: int):
     """
         Deletes a node group from the code and reindexes the edges.
 
@@ -228,7 +232,7 @@ def delete_node(pd_code: list[int], node_number: int):
 
     return pd_code, node_group
 
-def pd_canonical_form(pd_code: list[int]):
+def pd_canonical_form(pd_code: PDCode):
     """
         Relabels a pd code to be "first come
         first served", ie. edges are labeled in
@@ -243,10 +247,11 @@ def pd_canonical_form(pd_code: list[int]):
             occurance_order.append(label)
 
     # reorder the code
-    return [occurance_order.index(x) for x in pd_code]
+    return PDCode(occurance_order.index(x) for x in pd_code)
 
+@cache
 def get_ordered_face(
-        pd_code: list[int], 
+        pd_code: PDCode, 
         start_pos: int, 
         direction: int, 
         force_edge_relative: bool = False
@@ -388,7 +393,7 @@ def yb_construct_crossing(intersection: tuple[int, int, int], strings: tuple[int
 
     return crossing, start_index
 
-def get_node(pd_code: list[int], node_number: int):
+def get_node(pd_code: PDCode, node_number: int):
     """
         Takes in a `pd_code` and a node_number and returns the node.
     """
@@ -398,7 +403,8 @@ def get_node(pd_code: list[int], node_number: int):
 
     return pd_code[start:end]
 
-def pd_can_unpoke(pd_code: list[int], node_1_num: int, node_2_num: int) -> bool:
+@cache
+def pd_can_unpoke(pd_code: PDCode, node_1_num: int, node_2_num: int) -> bool:
     """
         Takes in a `pd_code` and two node numbers and tells you if
         they can be removed with an unpoke move. This code assume that
@@ -463,7 +469,7 @@ def pd_can_unpoke(pd_code: list[int], node_1_num: int, node_2_num: int) -> bool:
     # we passed all the tests
     return True
 
-def yb_information(pd_code: list[int], triangle: tuple[int, int, int]):
+def yb_information(pd_code: PDCode, triangle: tuple[int, int, int]):
     """
         Finds all the relevant information for a YB move,
         If the triangle is a valid yb-triangle, returns
@@ -569,7 +575,7 @@ def yb_information(pd_code: list[int], triangle: tuple[int, int, int]):
 
     return (intersections, strings)
 
-def euler_characteristic(pd_code: list[int]):
+def euler_characteristic(pd_code: PDCode):
     """
         Any planar diagram code defines a simplicial complex. This
         calculates the Euler characteristic of this complex,
@@ -586,7 +592,7 @@ def euler_characteristic(pd_code: list[int]):
     return vertices - edges + faces
 
 def pd_traversal_order(
-        pd_code: list[int], 
+        pd_code: PDCode, 
         start_pos=0, 
         other_occurrence_table: list[int] | None = None
 ) -> list[int]:
@@ -633,7 +639,7 @@ def pd_traversal_order(
     
     return order_visited
 
-def pd_code_is_valid(pd_code: list[int], verbose=False) -> bool:
+def pd_code_is_valid(pd_code: PDCode, verbose=False) -> bool:
     """
         Takes in a `pd_code` and returns whether this represents a valid
         knot diagram. This implement the Mastin conditions, 
@@ -725,7 +731,7 @@ def pd_code_is_valid(pd_code: list[int], verbose=False) -> bool:
     # we passed all the requirements!
     return True
 
-def node_print(pd_code: list[int]):
+def node_print(pd_code: PDCode):
     """
         Prints a code in blocks of 4 to make it easier to read.
     """
@@ -736,7 +742,7 @@ def node_print(pd_code: list[int]):
         ]) for x in range(len(pd_code)//EDGES_PER_NODE)
     ]))
 
-def pd_code_to_snappy_link(pd_code: list[int]):
+def pd_code_to_snappy_link(pd_code: PDCode):
     """
         Takes in a `pd_code` and returns a snappy link object.
         This is useful for preforming calculations/viewing the code. 
@@ -748,10 +754,3 @@ def pd_code_to_snappy_link(pd_code: list[int]):
     ]
 
     return Link(correct_format)
-
-# def get_gauss_code_from_pd(pd_code: list[int]):
-#     """
-#         Takes in a planar diagram code and returns an unoriented Gauss code.
-#     """
-
-#     raise NotImplementedError("This hasn't been written yet. Apologies.")

@@ -64,7 +64,7 @@ def process_PD(raw: str):
         
         PD_code += [int(x) for x in new_node]
 
-    return PD_code
+    return tuple(PD_code)
 
 def extract_line_info(line: str, mode: str = "PD"):
     """

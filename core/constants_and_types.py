@@ -1,7 +1,6 @@
 from collections.abc import Callable, Sequence
 from typing import NamedTuple
 import torch
-import math
 
 CONFIG_FILE_NAME = "config.pickle"
 MODEL_FILE_NAME = "model.safetensors"
@@ -26,13 +25,15 @@ BIG_FINITE_NUMBER = 1000
 WANDB_LEGAL_TYPES = (int, str, list, float, bool)
 LossFunction = torch.nn.Module
 
+PDCode = tuple[int]
+
 class Knot(NamedTuple):
     """
         A bunch of data related to a knot.
     """
 
     knot_id: str
-    pd_code: list[int]
+    pd_code: PDCode
     sym_type: str
 
 class TrainingState(NamedTuple):

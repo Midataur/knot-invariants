@@ -20,11 +20,12 @@ class MoveData(NamedTuple):
         the number of crossings there will be after applying the move.
     """
 
-    transformation_func: Callable[[list[int]], list[int]]
+    transformation_func: Callable[[PDCode], PDCode]
     num_crossings_after_application: int
     move_type: Literal["twist", "untwist", "poke", "unpoke", "yang-baxter"]
 
-def get_valid_edge_moves(pd_code: list[int], edge_pos: int) -> list[MoveData]:
+@cache
+def get_valid_edge_moves(pd_code: PDCode, edge_pos: int) -> list[MoveData]:
     """
         Takes in a pd_code and an edge label and returns all Reidemeister moves
         that can be performed involving that edge.
@@ -177,7 +178,7 @@ def get_valid_edge_moves(pd_code: list[int], edge_pos: int) -> list[MoveData]:
 # a hamiltonian takes in a pd_code and a move (of type MoveData) and returns a number
 # a temp curve takes in a current_step value and some parameters and returns a positive number
 
-def crossing_hamiltonian(pd_code: list[int], move: MoveData | None = None):
+def crossing_hamiltonian(pd_code: PDCode, move: MoveData | None = None):
     """
         Returns the number of crossings in a code.
         If a move is given, returns `num_crossings_after_application`.
@@ -189,7 +190,7 @@ def crossing_hamiltonian(pd_code: list[int], move: MoveData | None = None):
 
     return len(pd_code)//EDGES_PER_NODE
 
-def crossing_hamiltonian_with_cutoff(pd_code: list[int], max_crossings: int = INFINITY, move: MoveData | None = None):
+def crossing_hamiltonian_with_cutoff(pd_code: PDCode, max_crossings: int = INFINITY, move: MoveData | None = None):
     """
         Like `crossing_hamiltonian` but doesn't allow going above `max_crossings`.
     """
@@ -209,14 +210,14 @@ def constant_curve(current_step: int, temperature: int):
 
 ### ACTUAL PROCESSES ###
 
-def random_symmetry(pd_code: list[int], symmetry_type: str):
+def random_symmetry(pd_code: PDCode, symmetry_type: str):
     """Takes a pd code and a symmetry group and randomly applies something in that group."""
 
     random_symmetry = random.choice(SYMMETRY_GROUP[symmetry_type])
 
     return random_symmetry(pd_code)
 
-def random_relabel_and_reorder(pd_code: list[int], max_crossings: int | None = None):
+def random_relabel_and_reorder(pd_code: PDCode, max_crossings: int | None = None):
     """
         Preforms a random relabelling of the edges and a reordering of the crossings.
     """
@@ -254,23 +255,23 @@ def random_relabel_and_reorder(pd_code: list[int], max_crossings: int | None = N
         for x in node
     ]
 
-    return rejoined
+    return tuple(rejoined)
 
-def rr_accepts_kwargs(pd_code: list[int], max_crossings: int | None = None, **kwargs):
+def rr_accepts_kwargs(pd_code: PDCode, max_crossings: int | None = None, **kwargs):
     """
         Exactly the same as random_relabel_and_reorder but it accepts kwargs without throwing an error.
     """
     return random_relabel_and_reorder(pd_code, max_crossings)
 
 def hamiltonian_mixer(
-        pd_code: list[int], 
+        pd_code: PDCode, 
         n_steps: int,
 
         symmetry_type = "Chiral", # conservative assumption
 
-        hamiltonian: Callable[[list[int], MoveData | None], float] = crossing_hamiltonian, 
+        hamiltonian: Callable[[PDCode, MoveData | None], float] = crossing_hamiltonian, 
         temperature_curve: Callable[[int], float] | None = None,
-        end_step: Callable[[list[int]], list[int]] = rr_accepts_kwargs,
+        end_step: Callable[[PDCode], PDCode] = rr_accepts_kwargs,
 
         return_full_history: bool = False,
         strict = False,
@@ -323,9 +324,10 @@ def hamiltonian_mixer(
             # print("before moving", current_code)
 
             if strict:
-                old_code = list(current_code)
+                old_code = PDCode(current_code)
 
             current_code = selected_move.transformation_func(current_code)
+
             steps_left -= 1
 
             # print("moves left", steps_left)
@@ -356,16 +358,16 @@ def hamiltonian_mixer(
     return current_code
 
 def curriculum_augmenter(
-    pd_code: list[int], 
+    pd_code: PDCode, 
     symmetry_type,
     training_state: TrainingState,
     decide_augmentation_counts: Callable[
         [TrainingState], tuple[int, int, Literal[0,1], int]
     ],
 
-    hamiltonian: Callable[[list[int], MoveData | None], float] = crossing_hamiltonian,
+    hamiltonian: Callable[[PDCode, MoveData | None], float] = crossing_hamiltonian,
     temperature_curve: Callable[[int], float] | None = None,
-    end_step: Callable[[list[int]], list[int]] = rr_accepts_kwargs,
+    end_step: Callable[[PDCode], PDCode] = rr_accepts_kwargs,
 
     strict = False
 ):
