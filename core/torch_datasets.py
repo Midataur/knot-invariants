@@ -47,11 +47,11 @@ class KnotDataWithTransforms(Dataset):
 
             for _ in range(self.n_views):
                 # mix up the diagram
-                transformed_code = self.mixer_to_use(
+                transformed_code = list(self.mixer_to_use(
                     knot.pd_code,
                     symmetry_type=knot.sym_type,
                     training_state=self.training_state
-                )
+                ))
 
                 # save the relabelled code with padding
                 view.append(pad_list(
