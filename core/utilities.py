@@ -1,3 +1,5 @@
+from typing import Callable, ParamSpec, TypeVar, cast
+from functools import cache as _cache
 from collections import defaultdict as dd
 from collections.abc import Iterable
 from accelerate import Accelerator
@@ -6,6 +8,14 @@ import pandas as pd
 import torch
 import pickle
 import os
+
+# a small wrapper around functools cache that fixes the function signature bug
+# written by Claude, 13/12/2026
+P = ParamSpec("P")
+R = TypeVar("R")
+
+def cache(func: Callable[P, R]) -> Callable[P, R]:
+    return cast(Callable[P, R], _cache(func))
 
 ### ML RELATED ###
 

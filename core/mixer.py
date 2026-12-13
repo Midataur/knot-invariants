@@ -1,8 +1,9 @@
-from pd_utils import *
-from pd_transformations import *
-from constants_and_types import *
 from typing import NamedTuple, Literal
 from collections.abc import Callable
+from constants_and_types import *
+from pd_transformations import *
+from utilities import cache
+from pd_utils import *
 import random
 import functools
 import math
@@ -25,12 +26,19 @@ class MoveData(NamedTuple):
     move_type: Literal["twist", "untwist", "poke", "unpoke", "yang-baxter"]
 
 @cache
-def get_valid_edge_moves(pd_code: PDCode, edge_pos: int) -> list[MoveData]:
+def get_valid_edge_moves(
+        pd_code: PDCode, 
+        edge_pos: int, 
+        max_crossings: int | float = float("inf")
+    ) -> list[MoveData]:
     """
         Takes in a pd_code and an edge label and returns all Reidemeister moves
         that can be performed involving that edge.
 
         Returns a list of moves. Specifically, the returned list is a list of move_data types.
+
+        If `max_crossings` is specified then this function will never return moves that would take
+        you above the maximum crossing count.
     """
 
     moves = []
@@ -42,24 +50,25 @@ def get_valid_edge_moves(pd_code: PDCode, edge_pos: int) -> list[MoveData]:
     faces = [get_ordered_face(pd_code, edge_pos, direction) for direction in (LEFT, RIGHT)]
 
     # add the twist moves
-    for option1 in (UNDERCROSSING, OVERCROSSING):
-        for option2 in (-1, 1):
-            # create the partial function
-            partial_move = functools.partial(
-                twist, 
-                edge_label=edge_label, 
-                over_under=option1,
-                node_sign=option2
-            )
+    if num_nodes + TWIST_CHANGE <= max_crossings:
+        for option1 in (UNDERCROSSING, OVERCROSSING):
+            for option2 in (-1, 1):
+                # create the partial function
+                partial_move = functools.partial(
+                    twist, 
+                    edge_label=edge_label, 
+                    over_under=option1,
+                    node_sign=option2
+                )
 
-            # add the move
-            moves.append(
-                MoveData(
-                    transformation_func=partial_move, 
-                    num_crossings_after_application=num_nodes+1,
-                    move_type="twist"
-                ) 
-            )
+                # add the move
+                moves.append(
+                    MoveData(
+                        transformation_func=partial_move, 
+                        num_crossings_after_application=num_nodes+TWIST_CHANGE,
+                        move_type="twist"
+                    ) 
+                )
 
     # add the untwist moves
     for face in faces:
@@ -74,34 +83,35 @@ def get_valid_edge_moves(pd_code: PDCode, edge_pos: int) -> list[MoveData]:
             moves.append(
                 MoveData(
                     transformation_func=partial_move, 
-                    num_crossings_after_application=num_nodes-1,
+                    num_crossings_after_application=num_nodes+UNTWIST_CHANGE,
                     move_type="untwist"
                 )
             )
     
     # add the poke moves
-    for face in faces:
-        for second_edge_label in face.keys():
-            second_edge_pos = pd_code.index(second_edge_label)
+    if num_nodes + POKE_CHANGE <= max_crossings:
+        for face in faces:
+            for second_edge_label in face.keys():
+                second_edge_pos = pd_code.index(second_edge_label)
 
-            # disallow poking edges with themselves, since this breaks things.
-            # these moves are just two twists anyway.
-            if edge_label != second_edge_label:
-                for parity in (-1, 1):
-                    partial_move = functools.partial(
-                        poke,
-                        edge_1_pos=edge_pos,
-                        edge_2_pos=second_edge_pos,
-                        parity=parity
-                    )
-
-                    moves.append(
-                        MoveData(
-                            transformation_func=partial_move,
-                            num_crossings_after_application=num_nodes+2,
-                            move_type="poke"
+                # disallow poking edges with themselves, since this breaks things.
+                # these moves are just two twists anyway.
+                if edge_label != second_edge_label:
+                    for parity in (-1, 1):
+                        partial_move = functools.partial(
+                            poke,
+                            edge_1_pos=edge_pos,
+                            edge_2_pos=second_edge_pos,
+                            parity=parity
                         )
-                    )
+
+                        moves.append(
+                            MoveData(
+                                transformation_func=partial_move,
+                                num_crossings_after_application=num_nodes+POKE_CHANGE,
+                                move_type="poke"
+                            )
+                        )
 
     # add the unpoke moves
     source, target = get_edge_positions_in_code(pd_code, edge_label)
@@ -119,7 +129,7 @@ def get_valid_edge_moves(pd_code: PDCode, edge_pos: int) -> list[MoveData]:
         moves.append(
             MoveData(
                 transformation_func=partial_move,
-                num_crossings_after_application=num_nodes-2,
+                num_crossings_after_application=num_nodes+UNPOKE_CHANGE,
                 move_type="unpoke"
             )
         )
@@ -160,7 +170,7 @@ def get_valid_edge_moves(pd_code: PDCode, edge_pos: int) -> list[MoveData]:
             moves.append(
                 MoveData(
                     transformation_func=partial_move,
-                    num_crossings_after_application=num_nodes,
+                    num_crossings_after_application=num_nodes+YB_CHANGE,
                     move_type="yang-baxter"
                 )
             )
@@ -189,18 +199,6 @@ def crossing_hamiltonian(pd_code: PDCode, move: MoveData | None = None):
         return move.num_crossings_after_application
 
     return len(pd_code)//EDGES_PER_NODE
-
-def crossing_hamiltonian_with_cutoff(pd_code: PDCode, max_crossings: int = INFINITY, move: MoveData | None = None):
-    """
-        Like `crossing_hamiltonian` but doesn't allow going above `max_crossings`.
-    """
-
-    if move is not None:
-        crossings = move.num_crossings_after_application
-    else:
-        crossings = len(pd_code)//EDGES_PER_NODE
-    
-    return crossings if crossings <= max_crossings else INFINITY
 
 def simple_linear_curve(current_step: int, max_temp: float, max_val: int):
     return (max_val - current_step)*max_temp
@@ -267,6 +265,7 @@ def hamiltonian_mixer(
         pd_code: PDCode, 
         n_steps: int,
 
+        max_crossings: int | float = float("inf"),
         symmetry_type = "Chiral", # conservative assumption
 
         hamiltonian: Callable[[PDCode, MoveData | None], float] = crossing_hamiltonian, 
@@ -284,6 +283,8 @@ def hamiltonian_mixer(
         assumes the diagrams are sampled from a Boltzmann distribution. See the masters
         notes for more details.
 
+        If `max_crossings` specified then the mixer will never go over that amount.
+
         If `strict` is set to `True` then the code will be checked at each step to make sure
         it's still a valid pd code. This is expensive, so it is recommended to only enable this
         for debugging purposes.
@@ -298,12 +299,24 @@ def hamiltonian_mixer(
     if temperature_curve is None:
         temperature_curve = functools.partial(constant_curve, temperature=1)
 
+    # keep track of which edges even have valid moves
+    edge_choices = list(range(len(current_code)))
+
     while steps_left > 0:
         # pick a random edge
-        selected_edge_pos = random.randrange(len(current_code))
+        selected_edge_pos = random.choice(edge_choices)
 
         # find the valid moves we can do involving this edge
-        valid_moves = get_valid_edge_moves(current_code, selected_edge_pos)
+        valid_moves = get_valid_edge_moves(
+            pd_code=current_code, 
+            edge_pos=selected_edge_pos,
+            max_crossings=max_crossings
+        )
+
+        if len(valid_moves) == 0:
+            # no point choosing this again
+            edge_choices.remove(selected_edge_pos)
+            continue
 
         # compute current state
         current_energy = hamiltonian(current_code, move=None)
@@ -321,8 +334,6 @@ def hamiltonian_mixer(
 
         # do move with calculated probability
         if random.random() <= acceptance_prob:
-            # print("before moving", current_code)
-
             if strict:
                 old_code = PDCode(current_code)
 
@@ -330,10 +341,8 @@ def hamiltonian_mixer(
 
             steps_left -= 1
 
-            # print("moves left", steps_left)
-            # print("acceptance prob", acceptance_prob)
-            # print(selected_move)
-            # print()
+            # reset edge choices
+            edge_choices = list(range(len(current_code)))
 
             if return_full_history:
                 history.append(current_code)

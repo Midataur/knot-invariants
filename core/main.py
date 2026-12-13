@@ -11,10 +11,7 @@ TRAIN_NO_MORE_THAN = 11 # the maximum number of crossings in the og diagram
 n_mix_steps = 16
 max_crossings = 20
 
-hamiltonian = functools.partial(
-    mixer.crossing_hamiltonian_with_cutoff,
-    max_crossings = max_crossings
-)
+hamiltonian = mixer.crossing_hamiltonian
 
 def pdcf_with_kwargs(pd_code, **kwargs):
     return pd_canonical_form(pd_code)
@@ -28,7 +25,8 @@ mixer_to_use = functools.partial(
     mixer.hamiltonian_mixer,
     n_steps=n_mix_steps,
     hamiltonian=hamiltonian,
-    end_step=random_sym_then_pdcf
+    end_step=random_sym_then_pdcf,
+    max_crossings=max_crossings
 )
 
 # set up the train set decider

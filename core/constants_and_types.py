@@ -22,6 +22,15 @@ EDGES_PER_NODE = 4
 
 BIG_FINITE_NUMBER = 1000
 
+# how much reidemeister moves change the crossing count
+
+TWIST_CHANGE   =  1
+UNTWIST_CHANGE = -1
+POKE_CHANGE    =  2
+UNPOKE_CHANGE  = -2
+YB_CHANGE      =  0
+
+# some nice types
 WANDB_LEGAL_TYPES = (int, str, list, float, bool)
 LossFunction = torch.nn.Module
 

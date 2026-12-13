@@ -1,5 +1,4 @@
 from collections import defaultdict as dd
-from functools import cache
 from spherogram import Link
 from utilities import *
 import itertools
