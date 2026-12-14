@@ -40,8 +40,8 @@ def learning_schedule(training_state: TrainingState):
 
     return (
         n_node_swaps,
-        n_reidemeister,
-        do_sym
+        do_sym,
+        n_reidemeister
     )
 
 mixer_to_use = functools.partial(
@@ -80,7 +80,7 @@ scheduler = functools.partial(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "curriculum-lejepa-LT11-1",
+    model_name        = "curriculum-lejepa-LT11-2",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
