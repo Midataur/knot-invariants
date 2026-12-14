@@ -45,11 +45,12 @@ def learning_schedule(training_state: TrainingState):
     )
 
 mixer_to_use = functools.partial(
-    mixer.hamiltonian_mixer,
+    mixer.curriculum_augmenter,
 
     hamiltonian=hamiltonian,
     end_step=pdcf_with_kwargs,
-    max_crossings=MAX_CROSSINGS
+    max_crossings=MAX_CROSSINGS,
+    learning_schedule=learning_schedule
 )
 
 # set up the train set decider
