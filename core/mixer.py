@@ -208,7 +208,7 @@ def constant_curve(current_step: int, temperature: int):
 
 ### ACTUAL PROCESSES ###
 
-def random_symmetry(pd_code: PDCode, symmetry_type: str):
+def random_symmetry(pd_code: PDCode, symmetry_type: str) -> PDCode:
     """Takes a pd code and a symmetry group and randomly applies something in that group."""
 
     random_symmetry = random.choice(SYMMETRY_GROUP[symmetry_type])
@@ -370,27 +370,28 @@ def curriculum_augmenter(
     pd_code: PDCode, 
     symmetry_type,
     training_state: TrainingState,
-    decide_augmentation_counts: Callable[
-        [TrainingState], tuple[int, int, Literal[0,1], int]
+    learning_schedule: Callable[
+        [TrainingState], tuple[int, Literal[0,1], int]
     ],
 
+    strict = False,
+
+    max_crossings: int | float = float("inf"),
     hamiltonian: Callable[[PDCode, MoveData | None], float] = crossing_hamiltonian,
     temperature_curve: Callable[[int], float] | None = None,
     end_step: Callable[[PDCode], PDCode] = rr_accepts_kwargs,
-
-    strict = False
+    **kwargs
 ):
     """
         Takes in a `pd_code`, a `symmetry_type`, a `training_state`,
         and a function for determining the number of augmentations
         of each type to perform.
 
-        `decide_augmentation_counts` should be a (potentially non-deterministic)
+        `learning_schedule` should be a (potentially non-deterministic)
         function that takes in a :class:`TrainingState` object and returns
-        a tuple that is four integers long. The tuple is interpreted as:
+        a tuple that is three integers long. The tuple is interpreted as:
         ```
             (
-                Number of label swaps to perform (general transpositions),
                 Number of node swaps to perform (general transpositions),
                 Number of symmetry moves to perform (should be 0 or 1),
                 Number of Reidemeister moves to perform (using hamiltonian_mixer)
@@ -403,27 +404,27 @@ def curriculum_augmenter(
         If `strict` is set to `True` then the code will be checked at the end to make sure
         it's still a valid pd code. This is expensive, so it is recommended to only enable this
         for debugging purposes.
+
+        The four other kwargs are actually kwargs of `hamiltonian_mixer`
+
+        NOTE: node swaps are not curently supported. If `node_swaps > 0` then an error is thrown.
     """
 
     # get the augmentation counts
     (
-        label_swaps, 
         node_swaps, 
         sym_move, 
         reidemeister
-    ) = decide_augmentation_counts(training_state)
-
-    # do label swaps
-    for x in range(label_swaps):
-        ...
+    ) = learning_schedule(training_state)
 
     # do node swaps
-    for x in range(node_swaps):
-        ...
+    if node_swaps > 0:
+        # i kind of suspect node swaps are redundant if you have canonical form
+        raise NotImplementedError("I haven't gotten around to this yet.")
 
     # do the symmetry move
     if sym_move:
-        pd_code = random_symmmetry(pd_code, symmetry_type)
+        pd_code = random_symmetry(pd_code, symmetry_type)
 
     # do Redemeister moves
     pd_code = hamiltonian_mixer(
@@ -432,14 +433,12 @@ def curriculum_augmenter(
         symmetry_type=symmetry_type,
         hamiltonian=hamiltonian,
         temperature_curve=temperature_curve,
-        end_step=end_step
+        end_step=end_step,
+        max_crossings=max_crossings
     )
 
     # check code if requested
     if strict and not pd_code_is_valid(pd_code, verbose=True):
         raise Exception("Invalid code:", pd_code)
-
-    # TODO: finish this
-    raise NotImplementedError()
 
     return pd_code

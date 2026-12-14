@@ -356,7 +356,7 @@ def reverse_and_mirror_knot(pd_code: PDCode):
 
     return reverse_knot(mirror_knot(pd_code))
  
-def pd_identity(pd_code: PDCode):
+def pd_identity(pd_code: PDCode) -> PDCode:
     """
         The identity. Sends K -> K.
 

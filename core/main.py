@@ -1,15 +1,15 @@
 from pd_utils import EDGES_PER_NODE, pd_canonical_form
-from constants_and_types import Knot, ConfigObject
+from constants_and_types import Knot, ConfigObject, TrainingState
 import loss_functions as loss_functions
 import torch
 import functools
 import mixer
 
-# set up the mixer
+# define some constants
 TRAIN_NO_MORE_THAN = 11 # the maximum number of crossings in the og diagram
-
-n_mix_steps = 0
-max_crossings = 11
+MAX_MIX_STEPS      = 16
+MAX_CROSSINGS      = 20
+MAX_EPOCHS         = 10_000
 
 hamiltonian = mixer.crossing_hamiltonian
 
@@ -21,12 +21,35 @@ def random_sym_then_pdcf(pd_code, symmetry_type):
         mixer.random_symmetry(pd_code, symmetry_type)
     )
 
+def learning_schedule(training_state: TrainingState):
+    # do a simple poisson distribution with increasing rate and cap
+    # and no random symmetries
+
+    epoch = training_state.epoch
+
+    n_node_swaps = 0
+    do_sym       = False
+
+    # determine rate
+    # i chose a curve that looked reasonable: https://www.desmos.com/calculator/5mtauxjszq
+    rate = (2*MAX_MIX_STEPS*epoch)/MAX_EPOCHS if epoch <= MAX_EPOCHS/2 else MAX_MIX_STEPS
+    n_reidemeister = torch.poisson(torch.tensor([float(rate)])).item()
+
+    # cap out at max_mix_steps
+    n_reidemeister = min(MAX_MIX_STEPS, n_reidemeister)
+
+    return (
+        n_node_swaps,
+        n_reidemeister,
+        do_sym
+    )
+
 mixer_to_use = functools.partial(
     mixer.hamiltonian_mixer,
-    n_steps=n_mix_steps,
+
     hamiltonian=hamiltonian,
     end_step=pdcf_with_kwargs,
-    max_crossings=max_crossings
+    max_crossings=MAX_CROSSINGS
 )
 
 # set up the train set decider
@@ -46,18 +69,17 @@ optimiser = functools.partial(
     weight_decay=0.001
 )
 
-MAX_EPOCHS = 6000
-
 scheduler = functools.partial(
     torch.optim.lr_scheduler.CosineAnnealingWarmRestarts,
     T_0=MAX_EPOCHS, # time between restarts
 )
+
 # the actual config object i'm using for this run.
 # documentation of parameter meanings can be found
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "0-move-lejepa-LT11-strong-1",
+    model_name        = "curriculum-lejepa-LT11-1",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -76,8 +98,7 @@ CONFIG = ConfigObject(
 
     proj_dim          = 20,
 
-    max_crossings     = max_crossings,
-    n_mix_steps       = n_mix_steps,
+    max_crossings     = MAX_CROSSINGS,
     mixer_to_use      = mixer_to_use,
 
     n_views           = 8,

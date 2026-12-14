@@ -5,6 +5,7 @@ from accelerate import Accelerator
 from tqdm.auto import tqdm
 import plotly.express as px
 import loss_functions
+import numpy as np
 import model_types
 import torch
 import random

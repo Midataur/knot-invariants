@@ -97,7 +97,6 @@ class ConfigObject(NamedTuple):
 
     mixer_to_use: PDMixer     # the mixing function used to transform the pd codes. 
     max_crossings: int        # the maximum number of crossings allowed
-    n_mix_steps: int          # the number of random reidemeister moves applied.
  
     # the next few are parameters with default values
 
