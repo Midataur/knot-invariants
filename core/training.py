@@ -211,9 +211,8 @@ def train(config: ConfigObject):
                     top_quad_rounded.tolist(), zmin=0, zmax=1
                 )
             elif isinstance(loss_function, loss_functions.LeJEPALoss):
-                metrics["pw_distance_of_embedding_means"] = px.imshow(
-                    distances
-                )
+                # i'll put the umap here
+                pass
 
             # # save embedding pictures so we can make gifs later
             # TODO: fix this
