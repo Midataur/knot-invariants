@@ -75,6 +75,12 @@ scheduler = functools.partial(
     T_0=MAX_EPOCHS, # time between restarts
 )
 
+loss_function = loss_functions.LeJEPALoss(
+    lambd=0.05,
+    pred_exponent=4,
+    target_radius=0.1
+)
+
 # the actual config object i'm using for this run.
 # documentation of parameter meanings can be found
 # in the custom_types file.
@@ -103,7 +109,7 @@ CONFIG = ConfigObject(
     mixer_to_use      = mixer_to_use,
 
     n_views           = 8,
-    loss_fn           = loss_functions.LeJEPALoss(lambd=0.00078125),
+    loss_fn           = loss_function,
     optimizer         = optimiser,
     scheduler         = scheduler,
     logging_frequency = 100,

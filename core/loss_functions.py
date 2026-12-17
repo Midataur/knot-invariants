@@ -150,7 +150,12 @@ class LeJEPALoss(torch.nn.Module):
         self.SIGReg = SIGReg(knots)
 
     def __repr__(self):
-        return f"loss_functions.LeJEPALoss(lambd={self.lambd}, knots={self.knots})"
+        return f"""loss_functions.LeJEPALoss(
+            lambd={self.lambd},
+            pred_exponent={self.pred_exponent},
+            target_radius={self.target_radius},
+            knots={self.knots}
+        )"""
 
     def forward(self, embeddings: torch.Tensor):
         """
