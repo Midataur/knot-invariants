@@ -78,7 +78,7 @@ scheduler = functools.partial(
 loss_function = loss_functions.LeJEPALoss(
     lambd=0.05,
     pred_exponent=4,
-    target_radius=0.1
+    target_radius=0.01
 )
 
 # the actual config object i'm using for this run.
@@ -86,7 +86,7 @@ loss_function = loss_functions.LeJEPALoss(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "curriculum-lejepa-LT11-10",
+    model_name        = "curriculum-lejepa-LT11-11",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -101,7 +101,7 @@ CONFIG = ConfigObject(
     n_heads           = 20,
     dropout           = 0,
     n_blocks          = 3,
-    normalize_outputs = False,
+    normalize_outputs = False, # make sure this is off if using LeJEPA
 
     proj_dim          = 20,
 
