@@ -78,7 +78,7 @@ scheduler = functools.partial(
 loss_function = loss_functions.LeJEPALoss(
     lambd=0.05,
     pred_exponent=2,
-    target_radius=0.1
+    target_radius=1
 )
 
 # the actual config object i'm using for this run.
@@ -86,7 +86,7 @@ loss_function = loss_functions.LeJEPALoss(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "curriculum-lejepa-LT11-14",
+    model_name        = "curriculum-lejepa-LT11-15",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -97,7 +97,7 @@ CONFIG = ConfigObject(
     extra_notes       = f"Only training on knots with at most {TRAIN_NO_MORE_THAN} crossings.",
 
     get_train_set     = get_train_set,
-    n_embed           = 400,
+    n_embed           = 200,
     n_heads           = 10,
     dropout           = 0,
     n_blocks          = 3,
