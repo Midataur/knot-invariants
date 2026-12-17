@@ -124,12 +124,28 @@ class LeJEPALoss(torch.nn.Module):
         lambda = 1 is entirely sigreg loss.
 
         `knots` passes through to SIGReg. You should be fine to leave it alone.
+        I don't know why it's is called that, I didn't pick that name.
+
+        I've also added two custom hyperparameters, `pred_exponent` and `target_radius`.
+        The first defines the power that the distance from the center is raised to 
+        (setting to 2 recovers the original loss). The second sets a target radius that 
+        the embedding balls are aiming for (setting to 1 recovers the original loss). 
+        The new term is in my masters notes as "modified LeJEPA loss".
     """
 
-    def __init__(self, lambd: float, knots: int = 17):
+    def __init__(
+            self, 
+            lambd: float, 
+
+            pred_exponent: float = 2,
+            target_radius: float = 1,
+            knots: int = 17
+        ):
         super().__init__()
 
         self.lambd = lambd
+        self.pred_exponent = pred_exponent
+        self.target_radius = target_radius
         self.knots = knots
         self.SIGReg = SIGReg(knots)
 
@@ -152,9 +168,14 @@ class LeJEPALoss(torch.nn.Module):
         # get centers
         centers = embeddings.mean(dim=1) # (B, d)
 
-        # get mean square distance
+        # get distance
         mean_distance = embeddings - centers.unsqueeze(1)
-        mean_squared = mean_distance.square().sum()
+
+        # rescale the distances
+        mean_distance = mean_distance/self.target_radius
+
+        # raise to the relevant power and sum
+        mean_squared  = mean_distance.pow(self.pred_exponent).sum()
 
         # compute L_pred
         L_pred = mean_squared/(B*V*d)
