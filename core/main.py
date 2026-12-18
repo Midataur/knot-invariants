@@ -86,7 +86,7 @@ loss_function = loss_functions.LeJEPALoss(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "curriculum-lejepa-LT11-16",
+    model_name        = "curriculum-lejepa-LT11-17",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -108,12 +108,12 @@ CONFIG = ConfigObject(
     max_crossings     = MAX_CROSSINGS,
     mixer_to_use      = mixer_to_use,
 
-    n_views           = 8,
+    n_views           = 16,
     loss_fn           = loss_function,
     optimizer         = optimiser,
     scheduler         = scheduler,
     logging_frequency = 100,
-    batchsize         = 506,
+    batchsize         = 253,
 
     max_epochs        = MAX_EPOCHS,
     n_workers         = 6,
