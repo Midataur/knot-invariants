@@ -25,7 +25,7 @@
 #SBATCH --mem=100000
 
 # Use this email address:
-#SBATCH --mail-user=mpetschack@student.unimelb.edu.au
+# #SBATCH --mail-user=mpetschack@student.unimelb.edu.au
 
 # Send yourself an email when the job:
 # aborts abnormally (fails)

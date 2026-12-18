@@ -86,7 +86,7 @@ loss_function = loss_functions.LeJEPALoss(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "curriculum-lejepa-LT11-17",
+    model_name        = "curriculum-lejepa-LT11-18",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -100,7 +100,7 @@ CONFIG = ConfigObject(
     n_embed           = 200,
     n_heads           = 10,
     dropout           = 0,
-    n_blocks          = 3,
+    n_blocks          = 4,
     normalize_outputs = False, # make sure this is off if using LeJEPA
 
     proj_dim          = 20,
