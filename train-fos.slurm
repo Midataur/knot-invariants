@@ -29,11 +29,11 @@
 
 # Send yourself an email when the job:
 # aborts abnormally (fails)
-#SBATCH --mail-type=FAIL
+# #SBATCH --mail-type=FAIL
 # begins
-#SBATCH --mail-type=BEGIN
+# #SBATCH --mail-type=BEGIN
 # ends successfully
-#SBATCH --mail-type=END
+# #SBATCH --mail-type=END
 
 # The maximum running time of the job in days-hours:mins:sec
 #SBATCH --time=7-0:0:00
