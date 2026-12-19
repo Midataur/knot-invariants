@@ -174,16 +174,16 @@ class LeJEPALoss(torch.nn.Module):
         centers = embeddings.mean(dim=1) # (B, d)
 
         # get distance
-        mean_distance = embeddings - centers.unsqueeze(1)
+        centroid_error = embeddings - centers.unsqueeze(1)
 
         # rescale the distances
-        mean_distance = mean_distance/self.target_radius
+        centroid_error = centroid_error/self.target_radius
 
         # raise to the relevant power and sum
-        mean_squared  = mean_distance.pow(self.pred_exponent).sum()
+        squared_sum  = centroid_error.pow(self.pred_exponent).sum()
 
         # compute L_pred
-        L_pred = mean_squared/(B*V*d)
+        L_pred = squared_sum/(B*V*d)
 
         # compute SIGReg loss
         L_sigreg = self.SIGReg(embeddings)
@@ -193,3 +193,81 @@ class LeJEPALoss(torch.nn.Module):
             self.lambd*L_sigreg +
             (1 - self.lambd)*L_pred
         )
+
+class MinMaxLoss(torch.nn.Module):
+    """
+        A loss function I'm testing out. It's in my master's notes as
+        Min/max discrepancy loss.
+
+        TODO: write a proper docstring if this works.
+        TODO: clean up duplicated code. Generally make code better.
+    """
+
+    def __init__(self, lambd: float, temperature: float):
+        super().__init__()
+
+        self.lambd = lambd
+        self.temperature = temperature
+
+    def __repr__(self):
+        return f"""loss_functions.MinMaxLoss(lambd={self.lambd}, temperature={self.temperature})"""
+    
+    def smoothmax(self, tensor: torch.Tensor, dim=0):
+        """A smooth approximation of the maximum function"""
+
+        return ((tensor/self.temperature).softmax(dim=dim)*tensor).sum(dim=dim)
+    
+    def smoothmin(self, tensor: torch.Tensor, dim=0):
+        """A smooth approximation of the minimum function"""
+
+        return ((-tensor/self.temperature).softmax(dim=dim)*tensor).sum(dim=dim)
+
+    def forward(self, embeddings: torch.Tensor):
+        """
+            Actually calculates the loss.
+
+            `embeddings` should be a tensor of shape (B, V, d), where:
+                * B is the batchsize.
+                * V is the number of views (randomised diagrams) per seed diagram.
+                * d is the embedding/representation dimension.
+        """
+
+        # get dimensions
+        B, V, d = embeddings.shape
+
+        # get centers
+        centers = embeddings.mean(dim=1) # (B, d)
+
+        # get distance
+        centroid_error = embeddings - centers.unsqueeze(1) # (B, V, d)
+
+        # raise to the relevant power and sum
+        squared_sum  = centroid_error.square().sum()
+
+        # compute L_MSE
+        L_MSE = squared_sum/(B*V*d)
+
+        # compute the ratio term
+        # first, compute the smoothmax radii approximation
+        internal_dists = centroid_error.norm(dim=2)
+        radii = self.smoothmax(internal_dists, dim=1)
+
+        # compute the numerator
+        numerator = self.smoothmax(radii)
+
+        # compute the inter class distances
+        distances = torch.cdist(centers, centers)
+
+        # this line suggested by Claude, 9/12/2026
+        off_diagonal_distances = distances[~torch.eye(distances.shape[0], dtype=torch.bool)]
+        denominator = self.smoothmin(off_diagonal_distances)
+
+        L_ratio = numerator/denominator
+
+        # return the loss
+        return (
+            self.lambd*L_ratio +
+            (1 - self.lambd)*L_MSE
+        )
+
+EuclideanDistanceLoss = LeJEPALoss | MinMaxLoss

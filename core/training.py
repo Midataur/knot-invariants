@@ -141,7 +141,7 @@ def train(config: ConfigObject):
         }
 
         # loss function specific metrics
-        if isinstance(loss_function, loss_functions.SimCLRLoss):
+        if isinstance(loss_function, loss_functions.EuclideanDistanceLoss):
             # reshape the saved embeddings into the old format
             true_batch, views, input_length = saved_embeddings.shape
             saved_embeddings = saved_embeddings.reshape(
@@ -199,7 +199,7 @@ def train(config: ConfigObject):
 
         if epoch % config.logging_frequency == 0:
             # loss function specific metrics
-            if isinstance(loss_function, loss_functions.SimCLRLoss):
+            if isinstance(loss_function, loss_functions.EuclideanDistanceLoss):
                 # log the top quadrant
                 metrics["similarity_matrix_top_quadrant"] = px.imshow(
                     similarity_matrix_top_quad.tolist(), zmin=0, zmax=1
