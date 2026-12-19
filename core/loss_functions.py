@@ -254,7 +254,7 @@ class MinMaxLoss(torch.nn.Module):
         radii = self.smoothmax(internal_dists, dim=1)
 
         # compute the numerator
-        numerator = self.smoothmax(radii)
+        numerator = 2*self.smoothmax(radii)
 
         # compute the inter class distances
         distances = torch.cdist(centers, centers)
