@@ -67,7 +67,7 @@ def get_train_set(knots: list[Knot]):
 optimiser = functools.partial(
     torch.optim.AdamW,
     lr=3*(10**-5), # learning rate
-    weight_decay=0.001
+    weight_decay=0.5
 )
 
 scheduler = functools.partial(
@@ -86,7 +86,7 @@ loss_function = loss_functions.LeJEPALoss(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "curriculum-lejepa-LT11-18",
+    model_name        = "curriculum-lejepa-LT11-19",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
