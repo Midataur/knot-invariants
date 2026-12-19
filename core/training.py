@@ -141,7 +141,7 @@ def train(config: ConfigObject):
         }
 
         # loss function specific metrics
-        if isinstance(loss_function, loss_functions.EuclideanDistanceLoss):
+        if isinstance(loss_function, loss_functions.SimCLRLoss):
             # reshape the saved embeddings into the old format
             true_batch, views, input_length = saved_embeddings.shape
             saved_embeddings = saved_embeddings.reshape(
@@ -164,7 +164,7 @@ def train(config: ConfigObject):
             metrics["constant_fn_loss"] = loss_function.constant_fn_loss(num_knots)
             metrics["collision_count"]  = collision_count
 
-        elif isinstance(loss_function, loss_functions.LeJEPALoss):
+        elif isinstance(loss_function, loss_functions.EuclideanDistanceLoss):
             # calculate the mean embedding for each knot, then calculate pairwise distances
             means = torch.mean(saved_embeddings, dim=1)
             distances = torch.cdist(means, means).detach().cpu()
@@ -199,7 +199,7 @@ def train(config: ConfigObject):
 
         if epoch % config.logging_frequency == 0:
             # loss function specific metrics
-            if isinstance(loss_function, loss_functions.EuclideanDistanceLoss):
+            if isinstance(loss_function, loss_functions.SimCLRLoss):
                 # log the top quadrant
                 metrics["similarity_matrix_top_quadrant"] = px.imshow(
                     similarity_matrix_top_quad.tolist(), zmin=0, zmax=1
@@ -210,7 +210,7 @@ def train(config: ConfigObject):
                 metrics["similarity_matrix_top_quadrant_rounded"] = px.imshow(
                     top_quad_rounded.tolist(), zmin=0, zmax=1
                 )
-            elif isinstance(loss_function, loss_functions.LeJEPALoss):
+            elif isinstance(loss_function, loss_functions.EuclideanDistanceLoss):
                 # i'll put the umap here
                 pass
 
