@@ -6,7 +6,7 @@ import functools
 import mixer
 
 # define some constants
-TRAIN_NO_MORE_THAN = 11 # the maximum number of crossings in the og diagram
+TRAIN_NO_MORE_THAN = 10 # the maximum number of crossings in the og diagram
 MAX_MIX_STEPS      = 16
 MAX_CROSSINGS      = 20
 MAX_EPOCHS         = 10_000
@@ -85,7 +85,7 @@ loss_function = loss_functions.MinMaxLoss(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "curriculum-minmax-LT11-2",
+    model_name        = "curriculum-minmax-LT10-1",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",

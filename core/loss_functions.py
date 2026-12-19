@@ -203,14 +203,15 @@ class MinMaxLoss(torch.nn.Module):
         TODO: clean up duplicated code. Generally make code better.
     """
 
-    def __init__(self, lambd: float, temperature: float):
+    def __init__(self, lambd: float, temperature: float, epsilon = 10**(-2)):
         super().__init__()
 
         self.lambd = lambd
         self.temperature = temperature
+        self.epsilon = epsilon
 
     def __repr__(self):
-        return f"""loss_functions.MinMaxLoss(lambd={self.lambd}, temperature={self.temperature})"""
+        return f"""loss_functions.MinMaxLoss(lambd={self.lambd}, temperature={self.temperature}, epsilon={self.epsilon})"""
     
     def smoothmax(self, tensor: torch.Tensor, dim=0):
         """A smooth approximation of the maximum function"""
@@ -262,7 +263,7 @@ class MinMaxLoss(torch.nn.Module):
         off_diagonal_distances = distances[~torch.eye(distances.shape[0], dtype=torch.bool)]
         denominator = self.smoothmin(off_diagonal_distances)
 
-        L_ratio = numerator/denominator
+        L_ratio = numerator/(denominator + self.epsilon)
 
         # return the loss
         return (
