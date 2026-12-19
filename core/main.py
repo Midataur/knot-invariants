@@ -33,7 +33,13 @@ def learning_schedule(training_state: TrainingState):
     # determine rate
     # i chose a curve that looked reasonable: https://www.desmos.com/calculator/5mtauxjszq
     rate = (2*MAX_MIX_STEPS*epoch)/MAX_EPOCHS if epoch <= MAX_EPOCHS/2 else MAX_MIX_STEPS
+
+    # add an offset
+    rate += 3
+
     n_reidemeister = torch.poisson(torch.tensor([float(rate)])).item()
+
+    # add an offset
 
     # cap out at max_mix_steps
     n_reidemeister = min(MAX_MIX_STEPS, n_reidemeister)
@@ -66,7 +72,7 @@ def get_train_set(knots: list[Knot]):
 
 optimiser = functools.partial(
     torch.optim.AdamW,
-    lr=3*(10**-5), # learning rate
+    lr=3*(10**-4), # learning rate
     weight_decay=0.1
 )
 
@@ -85,7 +91,7 @@ loss_function = loss_functions.MinMaxLoss(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "curriculum-minmax-LT11-4",
+    model_name        = "curriculum-minmax-LT11-5",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
