@@ -77,7 +77,7 @@ scheduler = functools.partial(
 
 loss_function = loss_functions.MinMaxLoss(
     lambd=0.5,
-    temperature=1
+    temperature=0.1
 )
 
 # the actual config object i'm using for this run.
@@ -85,7 +85,7 @@ loss_function = loss_functions.MinMaxLoss(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "curriculum-minmax-LT10-1",
+    model_name        = "curriculum-minmax-LT10-2",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
