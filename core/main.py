@@ -30,19 +30,7 @@ def learning_schedule(training_state: TrainingState):
     n_node_swaps = 0
     do_sym       = False
 
-    # determine rate
-    # i chose a curve that looked reasonable: https://www.desmos.com/calculator/5mtauxjszq
-    rate = (2*MAX_MIX_STEPS*epoch)/MAX_EPOCHS if epoch <= MAX_EPOCHS/2 else MAX_MIX_STEPS
-
-    # add an offset
-    rate += 3
-
-    n_reidemeister = torch.poisson(torch.tensor([float(rate)])).item()
-
-    # add an offset
-
-    # cap out at max_mix_steps
-    n_reidemeister = min(MAX_MIX_STEPS, n_reidemeister)
+    n_reidemeister = 16
 
     return (
         n_node_swaps,
@@ -72,18 +60,20 @@ def get_train_set(knots: list[Knot]):
 
 optimiser = functools.partial(
     torch.optim.AdamW,
-    lr=3*(10**-4), # learning rate
-    weight_decay=0.1
+    lr=3*(10**-6), # learning rate
+    weight_decay=0.01
 )
 
 scheduler = functools.partial(
-    torch.optim.lr_scheduler.CosineAnnealingWarmRestarts,
-    T_0=MAX_EPOCHS, # time between restarts
+    torch.optim.lr_scheduler.OneCycleLR,
+    epochs=MAX_EPOCHS,
+    max_lr=3*(10**-4),
+    steps_per_epoch=1,
+    pct_start=0.1
 )
 
-loss_function = loss_functions.MinMaxLoss(
-    lambd=0.1,
-    temperature=0.01
+loss_function = loss_functions.LeJEPALoss(
+    lambd=0.05
 )
 
 # the actual config object i'm using for this run.
@@ -91,7 +81,7 @@ loss_function = loss_functions.MinMaxLoss(
 # in the custom_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "curriculum-minmax-LT11-5",
+    model_name        = "slow-16-lejpea-LT11-1",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
