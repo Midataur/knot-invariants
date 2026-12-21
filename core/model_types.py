@@ -134,11 +134,14 @@ class BasicTransformer(nn.Module):
         # of the representation the layer before this (see original SimCLR paper section 4.2).
         aggregated_dim = self.context_length*n_embed
 
-        self.projection = nn.Sequential(
-            nn.Linear(aggregated_dim, aggregated_dim, bias=True),
-            nn.ReLU(),
-            nn.Linear(aggregated_dim, proj_dim, bias=True),
-        )
+        if self.config.simple_proj_head:
+            self.projection = nn.Linear(aggregated_dim, proj_dim, bias=True)
+        else:
+            self.projection = nn.Sequential(
+                nn.Linear(aggregated_dim, aggregated_dim, bias=True),
+                nn.ReLU(),
+                nn.Linear(aggregated_dim, proj_dim, bias=True),
+            )
 
     def forward(self, input_tensor: torch.Tensor):
         x = input_tensor

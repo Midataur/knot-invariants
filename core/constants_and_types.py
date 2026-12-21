@@ -81,6 +81,7 @@ class ConfigObject(NamedTuple):
 
     proj_dim: int             # the dimension to project down to for the SimCLR loss function.
                               # this shouldn't be bigger than n_embed.
+    simple_proj_head: bool    # if false, use an mlp as the proj head. if true, just linear.
 
     normalize_outputs: bool   # whether to normalise the outputted embeddings.
 

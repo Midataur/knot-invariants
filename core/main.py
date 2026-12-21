@@ -81,7 +81,7 @@ loss_function = loss_functions.LeJEPALoss(
 # in the constants_and_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "slow-16-lejepa-LT11-3",
+    model_name        = "slow-16-lejepa-LT11-4",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -99,6 +99,7 @@ CONFIG = ConfigObject(
     normalize_outputs = False, # make sure this is off if using LeJEPA
 
     proj_dim          = 20,
+    simple_proj_head  = True,
 
     max_crossings     = MAX_CROSSINGS,
     mixer_to_use      = mixer_to_use,
