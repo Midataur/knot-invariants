@@ -81,7 +81,7 @@ loss_function = loss_functions.LeJEPALoss(
 # in the constants_and_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "slow-16-lejepa-LT11-4",
+    model_name        = "slow-16-lejepa-LT11-5",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -92,7 +92,7 @@ CONFIG = ConfigObject(
     extra_notes       = f"Only training on knots with at most {TRAIN_NO_MORE_THAN} crossings.",
 
     get_train_set     = get_train_set,
-    n_embed           = 400,
+    n_embed           = 500,
     n_heads           = 10,
     dropout           = 0,
     n_blocks          = 3,
@@ -109,7 +109,7 @@ CONFIG = ConfigObject(
     optimizer         = optimiser,
     scheduler         = scheduler,
     logging_frequency = 100,
-    batchsize         = 140,
+    batchsize         = 180,
 
     max_epochs        = MAX_EPOCHS,
     n_workers         = 6,
