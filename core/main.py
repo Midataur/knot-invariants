@@ -95,7 +95,6 @@ CONFIG = ConfigObject(
     n_embed           = 500,
     n_heads           = 10,
     dropout           = 0,
-    n_blocks          = 4,
     n_blocks          = 6,
     normalize_outputs = False, # make sure this is off if using LeJEPA
 
