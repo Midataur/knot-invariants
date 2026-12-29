@@ -9,7 +9,7 @@ import mixer
 TRAIN_NO_MORE_THAN = 11 # the maximum number of crossings in the og diagram
 MAX_MIX_STEPS      = 16
 MAX_CROSSINGS      = 20
-MAX_EPOCHS         = 1000
+MAX_EPOCHS         = 10_000
 
 hamiltonian = mixer.crossing_hamiltonian
 
@@ -81,7 +81,7 @@ loss_function = loss_functions.LeJEPALoss(
 # in the constants_and_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "slow-16-lejepa-LT11-8",
+    model_name        = "slow-16-lejepa-LT11-9",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
