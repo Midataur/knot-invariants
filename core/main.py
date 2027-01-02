@@ -81,7 +81,7 @@ loss_function = loss_functions.LeJEPALoss(
 # in the constants_and_types file.
 
 CONFIG = ConfigObject(
-    model_name        = "slow-16-lejepa-LT11-11",
+    model_name        = "slow-16-lejepa-LT11-12",
     model_type        = "BasicTransformer",
     raw_db_filename   = "katlas.rdf",
     data_url          = "http://katlas.org/Data/katlas.rdf.gz",
@@ -109,7 +109,7 @@ CONFIG = ConfigObject(
     optimizer         = optimiser,
     scheduler         = scheduler,
     logging_frequency = 100,
-    batchsize         = 64,
+    batchsize         = 53,
 
     max_epochs        = MAX_EPOCHS,
     n_workers         = 11,
