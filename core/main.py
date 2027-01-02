@@ -9,7 +9,7 @@ import mixer
 TRAIN_NO_MORE_THAN = 11 # the maximum number of crossings in the og diagram
 MAX_MIX_STEPS      = 16
 MAX_CROSSINGS      = 20
-MAX_EPOCHS         = 10_000
+MAX_EPOCHS         = 15_000
 
 hamiltonian = mixer.crossing_hamiltonian
 
@@ -92,7 +92,7 @@ CONFIG = ConfigObject(
     extra_notes       = f"Only training on knots with at most {TRAIN_NO_MORE_THAN} crossings.",
 
     get_train_set     = get_train_set,
-    n_embed           = 500,
+    n_embed           = 600,
     n_heads           = 10,
     dropout           = 0,
     n_blocks          = 10,
